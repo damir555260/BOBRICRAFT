@@ -49,7 +49,7 @@
     <button id="mp-btn" onclick="toggleModal()">👥 Играть вдвоем</button>
 
     <div id="mp-modal">
-        <h3 style="margin:0 0 8px 0">Прямое подключение</h3>
+        <h3 style="margin:0 0 8px 0">Игра по одной сети</h3>
         <div id="mp-status" style="color:#FFD700; margin-bottom:8px; font-size:13px;">Одиночный режим</div>
         
         <button class="m-btn" style="background:#4CAF50" onclick="createHost()">1. Создать комнату (Хост)</button>
@@ -130,9 +130,9 @@
             }
         }
 
-        // --- ВСТРОЕННЫЙ WEBRTC БЕЗ БИБЛИОТЕК ---
+        // --- ЛОКАЛЬНЫЙ WEBRTC БЕЗ ВНЕШНИХ СЕРВЕРОВ ---
         let pc = null, dc = null, isHost = false;
-        const rtcConfig = { iceServers: [{ urls: 'stun:https://google.com' }] };
+        const rtcConfig = { iceServers: [] };
 
         function toggleModal() {
             const m = document.getElementById('mp-modal');
@@ -167,18 +167,22 @@
         }
 
         async function createHost() {
-            isHost = true;
-            setStatus('Генерация ключа...');
-            pc = new RTCPeerConnection(rtcConfig);
-            setupDataChannel(pc.createDataChannel('game'));
-            pc.onicecandidate = (e) => {
-                if (!e.candidate) {
-                    document.getElementById('out-key').value = btoa(JSON.stringify(pc.localDescription));
-                    setStatus('Ключ готов! Скопируй и отправь другу');
-                }
-            };
-            const offer = await pc.createOffer();
-            await pc.setLocalDescription(offer);
+            try {
+                isHost = true;
+                setStatus('Генерация ключа...');
+                pc = new RTCPeerConnection(rtcConfig);
+                setupDataChannel(pc.createDataChannel('game'));
+                pc.onicecandidate = (e) => {
+                    if (!e.candidate) {
+                        document.getElementById('out-key').value = btoa(JSON.stringify(pc.localDescription));
+                        setStatus('Ключ готов! Скопируй и отправь другу');
+                    }
+                };
+                const offer = await pc.createOffer();
+                await pc.setLocalDescription(offer);
+            } catch (err) {
+                setStatus('Ошибка: ' + err.message);
+            }
         }
 
         async function applyKey() {

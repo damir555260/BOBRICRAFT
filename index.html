@@ -3,111 +3,68 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Mini Minecraft 2D</title>
+    <title>БОБРИКРАФТ Online</title>
+    <script src="https://unpkg.com"></script>
     <style>
-        * {
-            box-sizing: border-box;
-            user-select: none;
-            -webkit-user-select: none;
-            touch-action: none;
-        }
-        body, html {
-            margin: 0;
-            padding: 0;
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            background-color: #87CEEB;
-            font-family: sans-serif;
-        }
-        canvas {
-            display: block;
-            width: 100%;
-            height: 100%;
-        }
+        * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: none; }
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background-color: #87CEEB; font-family: sans-serif; }
+        canvas { display: block; width: 100%; height: 100%; }
         #ui-inventory {
-            position: absolute;
-            top: 10px;
-            left: 50%;
-            transform: translateX(-50%);
-            display: flex;
-            gap: 6px;
-            background: rgba(0, 0, 0, 0.55);
-            padding: 5px 8px;
-            border-radius: 12px;
-            color: white;
-            font-weight: bold;
-            font-size: 14px;
-            z-index: 10;
+            position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+            display: flex; gap: 6px; background: rgba(0, 0, 0, 0.55); padding: 5px 8px;
+            border-radius: 12px; color: white; font-weight: bold; font-size: 14px; z-index: 10;
         }
         .inv-slot {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            padding: 4px 7px;
-            border-radius: 8px;
-            border: 2px solid transparent;
-            background: rgba(255, 255, 255, 0.1);
-            cursor: pointer;
+            display: flex; align-items: center; gap: 4px; padding: 4px 7px;
+            border-radius: 8px; border: 2px solid transparent; background: rgba(255, 255, 255, 0.1);
         }
-        .inv-slot.active {
-            border-color: #FFD700;
-            background: rgba(255, 255, 255, 0.3);
+        .inv-slot.active { border-color: #FFD700; background: rgba(255, 255, 255, 0.3); }
+        .color-box { width: 15px; height: 15px; border: 1px solid #fff; }
+        #mp-btn {
+            position: absolute; top: 10px; right: 10px; background: #FF9800; color: white;
+            border: 2px solid #fff; border-radius: 10px; padding: 6px 10px; font-weight: bold; font-size: 13px; z-index: 15;
         }
-        .color-box {
-            width: 15px;
-            height: 15px;
-            border: 1px solid #fff;
+        #mp-modal {
+            display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            background: rgba(25, 25, 25, 0.95); color: white; padding: 20px; border-radius: 15px;
+            border: 2px solid #FFD700; text-align: center; z-index: 20; width: 280px;
         }
-        .controls {
-            position: absolute;
-            bottom: 20px;
-            width: 100%;
-            display: flex;
-            justify-content: space-between;
-            padding: 0 20px;
-            pointer-events: none;
+        #mp-modal input {
+            width: 100%; padding: 10px; margin: 10px 0; border-radius: 8px; border: none;
+            text-align: center; font-size: 18px; font-weight: bold; touch-action: auto; user-select: auto; -webkit-user-select: auto;
         }
-        .btn-group {
-            display: flex;
-            gap: 15px;
-            pointer-events: auto;
+        .m-btn {
+            width: 100%; padding: 10px; margin: 5px 0; border-radius: 8px; border: none;
+            font-weight: bold; font-size: 15px; color: white; cursor: pointer;
         }
+        .controls { position: absolute; bottom: 20px; width: 100%; display: flex; justify-content: space-between; padding: 0 20px; pointer-events: none; }
+        .btn-group { display: flex; gap: 15px; pointer-events: auto; }
         .btn {
-            width: 65px;
-            height: 65px;
-            background: rgba(255, 255, 255, 0.4);
-            border: 3px solid rgba(255, 255, 255, 0.8);
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 28px;
-            color: #222;
-            font-weight: bold;
+            width: 65px; height: 65px; background: rgba(255, 255, 255, 0.4); border: 3px solid rgba(255, 255, 255, 0.8);
+            border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 28px; color: #222; font-weight: bold;
         }
-        .btn:active {
-            background: rgba(255, 255, 255, 0.8);
-        }
+        .btn:active { background: rgba(255, 255, 255, 0.8); }
     </style>
 </head>
 <body>
+    <button id="mp-btn" onclick="toggleModal()">👥 Играть вдвоем</button>
+
+    <div id="mp-modal">
+        <h3 style="margin-top:0">Мультиплеер</h3>
+        <div id="mp-status" style="color:#FFD700; margin-bottom:10px; font-size:14px;">Одиночный режим</div>
+        <button class="m-btn" style="background:#4CAF50" onclick="createRoom()">Создать комнату</button>
+        <hr style="border-color:#444; margin:12px 0;">
+        <input type="number" id="room-code-input" placeholder="Код друга (4 цифры)">
+        <button class="m-btn" style="background:#2196F3" onclick="joinRoom()">Войти по коду</button>
+        <button class="m-btn" style="background:#666; margin-top:10px;" onclick="toggleModal()">Закрыть</button>
+    </div>
+
     <div id="ui-inventory">
-        <div class="inv-slot active" id="slot-1" onclick="selectSlot(1)">
-            <div class="color-box" style="background:#4CAF50"></div> <span id="cnt-1">0</span>
-        </div>
-        <div class="inv-slot" id="slot-2" onclick="selectSlot(2)">
-            <div class="color-box" style="background:#795548"></div> <span id="cnt-2">0</span>
-        </div>
-        <div class="inv-slot" id="slot-3" onclick="selectSlot(3)">
-            <div class="color-box" style="background:#9E9E9E"></div> <span id="cnt-3">0</span>
-        </div>
-        <div class="inv-slot" id="slot-5" onclick="selectSlot(5)">
-            <div class="color-box" style="background:#5D4037"></div> <span id="cnt-5">0</span>
-        </div>
-        <div class="inv-slot" id="slot-6" onclick="selectSlot(6)">
-            <div class="color-box" style="background:#2E7D32"></div> <span id="cnt-6">0</span>
-        </div>
+        <div class="inv-slot active" id="slot-1" onclick="selectSlot(1)"><div class="color-box" style="background:#4CAF50"></div> <span id="cnt-1">0</span></div>
+        <div class="inv-slot" id="slot-2" onclick="selectSlot(2)"><div class="color-box" style="background:#795548"></div> <span id="cnt-2">0</span></div>
+        <div class="inv-slot" id="slot-3" onclick="selectSlot(3)"><div class="color-box" style="background:#9E9E9E"></div> <span id="cnt-3">0</span></div>
+        <div class="inv-slot" id="slot-5" onclick="selectSlot(5)"><div class="color-box" style="background:#5D4037"></div> <span id="cnt-5">0</span></div>
+        <div class="inv-slot" id="slot-6" onclick="selectSlot(6)"><div class="color-box" style="background:#2E7D32"></div> <span id="cnt-6">0</span></div>
     </div>
 
     <canvas id="gameCanvas"></canvas>
@@ -125,30 +82,14 @@
     <script>
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
-
-        function resize() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-        }
+        function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
         window.addEventListener('resize', resize);
         resize();
 
-        const WORLD_W = 100;
-        const WORLD_H = 30;
-        const BLOCK_SIZE = 36;
+        const WORLD_W = 100, WORLD_H = 30, BLOCK_SIZE = 36;
+        const COLORS = { 1: '#4CAF50', 2: '#795548', 3: '#9E9E9E', 4: '#212121', 5: '#5D4037', 6: '#2E7D32' };
 
-        // 1-трава, 2-земля, 3-камень, 4-бедрок, 5-дерево, 6-листва
-        const COLORS = {
-            1: '#4CAF50',
-            2: '#795548',
-            3: '#9E9E9E',
-            4: '#212121',
-            5: '#5D4037',
-            6: '#2E7D32'
-        };
-
-        let world = [];
-        let drops = [];
+        let world = [], drops = [], friend = null;
         let inventory = { 1: 0, 2: 0, 3: 0, 5: 0, 6: 0 };
         let selectedBlock = 1;
 
@@ -158,16 +99,12 @@
             document.getElementById('slot-' + type).classList.add('active');
         }
 
-        // Генерация рельефа
-        let surfaceMap = [];
-        let surfaceHeight = 12;
+        // Генерация мира
+        let surfaceMap = [], surfaceHeight = 12;
         for (let x = 0; x < WORLD_W; x++) {
             world[x] = [];
-            surfaceHeight += Math.floor(Math.random() * 3) - 1;
-            if (surfaceHeight < 8) surfaceHeight = 8;
-            if (surfaceHeight > 18) surfaceHeight = 18;
+            surfaceHeight = Math.max(8, Math.min(18, surfaceHeight + Math.floor(Math.random() * 3) - 1));
             surfaceMap[x] = surfaceHeight;
-
             for (let y = 0; y < WORLD_H; y++) {
                 if (y < surfaceHeight) world[x][y] = 0;
                 else if (y === surfaceHeight) world[x][y] = 1;
@@ -176,43 +113,74 @@
                 else world[x][y] = 3;
             }
         }
-
-        // Генерация деревьев
         let lastTreeX = 3;
         for (let x = 4; x < WORLD_W - 4; x++) {
             if (x - lastTreeX >= 5 && Math.random() < 0.35) {
-                let groundY = surfaceMap[x];
-                let trunkHeight = 3 + Math.floor(Math.random() * 2);
-
-                // Ствол
-                for (let h = 1; h <= trunkHeight; h++) {
-                    if (groundY - h >= 0) world[x][groundY - h] = 5;
-                }
-
-                // Крона (листва)
-                let topY = groundY - trunkHeight;
-                for (let lx = x - 1; lx <= x + 1; lx++) {
-                    for (let ly = topY - 2; ly <= topY; ly++) {
-                        if (ly >= 0 && world[lx][ly] === 0) {
-                            world[lx][ly] = 6;
-                        }
-                    }
-                }
+                let gy = surfaceMap[x], th = 3 + Math.floor(Math.random() * 2);
+                for (let h = 1; h <= th; h++) if (gy - h >= 0) world[x][gy - h] = 5;
+                for (let lx = x - 1; lx <= x + 1; lx++)
+                    for (let ly = gy - th - 2; ly <= gy - th; ly++)
+                        if (ly >= 0 && world[lx][ly] === 0) world[lx][ly] = 6;
                 lastTreeX = x;
             }
         }
-		        const player = {
-            x: 2 * BLOCK_SIZE,
-            y: 2 * BLOCK_SIZE,
-            w: BLOCK_SIZE * 0.7,
-            h: BLOCK_SIZE * 1.6,
-            vx: 0,
-            vy: 0,
-            speed: 4,
-            jumpPower: -9.5,
-            grounded: false
-        };
 
+        // --- МУЛЬТИПЛЕЕР (PeerJS) ---
+        let peer = null, conn = null;
+        function toggleModal() {
+            const m = document.getElementById('mp-modal');
+            m.style.display = m.style.display === 'block' ? 'none' : 'block';
+        }
+        function setStatus(txt) {
+            document.getElementById('mp-status').innerText = txt;
+        }
+        function setupConnection(c) {
+            conn = c;
+            conn.on('open', () => {
+                setStatus('Друг подключен!');
+                document.getElementById('mp-btn').style.background = '#4CAF50';
+                document.getElementById('mp-btn').innerText = '🟢 В сети';
+                // Если мы хост, отправляем другу нашу карту
+                if (peer && peer.id.startsWith('bobri-')) {
+                    conn.send({ type: 'world', world: world });
+                }
+            });
+            conn.on('data', (data) => {
+                if (data.type === 'world') world = data.world;
+                else if (data.type === 'block') world[data.x][data.y] = data.val;
+                else if (data.type === 'move') friend = { x: data.x, y: data.y };
+            });
+            conn.on('close', () => {
+                setStatus('Друг отключился');
+                document.getElementById('mp-btn').style.background = '#FF9800';
+                document.getElementById('mp-btn').innerText = '👥 Играть вдвоем';
+                friend = null;
+            });
+        }
+        function createRoom() {
+            if (peer) peer.destroy();
+            const code = Math.floor(1000 + Math.random() * 9000);
+            setStatus('Создание...');
+            peer = new Peer('bobri-' + code);
+            peer.on('open', () => {
+                setStatus('Твой код: ' + code + ' (жди друга)');
+            });
+            peer.on('connection', (c) => setupConnection(c));
+            peer.on('error', () => setStatus('Ошибка сети, попробуй снова'));
+        }
+        function joinRoom() {
+            const code = document.getElementById('room-code-input').value.trim();
+            if (!code) return;
+            if (peer) peer.destroy();
+            setStatus('Подключение к ' + code + '...');
+            peer = new Peer();
+            peer.on('open', () => {
+                const c = peer.connect('bobri-' + code);
+                setupConnection(c);
+            });
+            peer.on('error', () => setStatus('Комната не найдена'));
+        }
+		        const player = { x: 2 * BLOCK_SIZE, y: 2 * BLOCK_SIZE, w: BLOCK_SIZE * 0.7, h: BLOCK_SIZE * 1.6, vx: 0, vy: 0, speed: 4, jumpPower: -9.5, grounded: false };
         const keys = { left: false, right: false, jump: false };
 
         function bindBtn(id, key) {
@@ -229,38 +197,22 @@
         let camera = { x: 0, y: 0 };
         canvas.addEventListener('pointerdown', (e) => {
             const rect = canvas.getBoundingClientRect();
-            const clickX = e.clientX - rect.left + camera.x;
-            const clickY = e.clientY - rect.top + camera.y;
-
-            const bx = Math.floor(clickX / BLOCK_SIZE);
-            const by = Math.floor(clickY / BLOCK_SIZE);
+            const bx = Math.floor((e.clientX - rect.left + camera.x) / BLOCK_SIZE);
+            const by = Math.floor((e.clientY - rect.top + camera.y) / BLOCK_SIZE);
 
             if (bx >= 0 && bx < WORLD_W && by >= 0 && by < WORLD_H) {
                 const dist = Math.hypot((bx * BLOCK_SIZE + BLOCK_SIZE/2) - (player.x + player.w/2), (by * BLOCK_SIZE + BLOCK_SIZE/2) - (player.y + player.h/2));
-                
                 if (dist < BLOCK_SIZE * 4.5) {
                     const blockType = world[bx][by];
-
-                    // Ломаем всё, кроме воздуха (0) и бедрока (4)
                     if (blockType > 0 && blockType !== 4) {
                         world[bx][by] = 0;
-                        drops.push({
-                            x: bx * BLOCK_SIZE + BLOCK_SIZE / 4,
-                            y: by * BLOCK_SIZE + BLOCK_SIZE / 4,
-                            type: blockType,
-                            vy: -3
-                        });
-                    } 
-                    // Ставим выбранный блок
-                    else if (blockType === 0 && inventory[selectedBlock] > 0) {
-                        const blockRect = { x: bx * BLOCK_SIZE, y: by * BLOCK_SIZE, w: BLOCK_SIZE, h: BLOCK_SIZE };
-                        const overlap = player.x < blockRect.x + blockRect.w &&
-                                        player.x + player.w > blockRect.x &&
-                                        player.y < blockRect.y + blockRect.h &&
-                                        player.y + player.h > blockRect.y;
-
+                        if (conn && conn.open) conn.send({ type: 'block', x: bx, y: by, val: 0 });
+                        drops.push({ x: bx * BLOCK_SIZE + BLOCK_SIZE / 4, y: by * BLOCK_SIZE + BLOCK_SIZE / 4, type: blockType, vy: -3 });
+                    } else if (blockType === 0 && inventory[selectedBlock] > 0) {
+                        const overlap = player.x < (bx + 1) * BLOCK_SIZE && player.x + player.w > bx * BLOCK_SIZE && player.y < (by + 1) * BLOCK_SIZE && player.y + player.h > by * BLOCK_SIZE;
                         if (!overlap) {
                             world[bx][by] = selectedBlock;
+                            if (conn && conn.open) conn.send({ type: 'block', x: bx, y: by, val: selectedBlock });
                             inventory[selectedBlock]--;
                             document.getElementById('cnt-' + selectedBlock).innerText = inventory[selectedBlock];
                         }
@@ -270,11 +222,8 @@
         });
 
         function checkCollision(nx, ny) {
-            const left = Math.floor(nx / BLOCK_SIZE);
-            const right = Math.floor((nx + player.w - 0.1) / BLOCK_SIZE);
-            const top = Math.floor(ny / BLOCK_SIZE);
-            const bottom = Math.floor((ny + player.h - 0.1) / BLOCK_SIZE);
-
+            const left = Math.floor(nx / BLOCK_SIZE), right = Math.floor((nx + player.w - 0.1) / BLOCK_SIZE);
+            const top = Math.floor(ny / BLOCK_SIZE), bottom = Math.floor((ny + player.h - 0.1) / BLOCK_SIZE);
             for (let x = left; x <= right; x++) {
                 for (let y = top; y <= bottom; y++) {
                     if (x < 0 || x >= WORLD_W || y >= WORLD_H) return true;
@@ -282,22 +231,17 @@
                 }
             }
             return false;
-								}
-		        function update() {
+		}
+		        let lastSent = 0;
+        function update() {
             if (keys.left) player.vx = -player.speed;
             else if (keys.right) player.vx = player.speed;
             else player.vx = 0;
 
-            if (!checkCollision(player.x + player.vx, player.y)) {
-                player.x += player.vx;
-            }
+            if (!checkCollision(player.x + player.vx, player.y)) player.x += player.vx;
 
-            if (keys.jump && player.grounded) {
-                player.vy = player.jumpPower;
-                player.grounded = false;
-            }
-            player.vy += 0.5;
-            if (player.vy > 12) player.vy = 12;
+            if (keys.jump && player.grounded) { player.vy = player.jumpPower; player.grounded = false; }
+            player.vy = Math.min(12, player.vy + 0.5);
 
             if (!checkCollision(player.x, player.y + player.vy)) {
                 player.y += player.vy;
@@ -307,18 +251,19 @@
                 player.vy = 0;
             }
 
+            // Отправка своих координат другу
+            if (conn && conn.open && Date.now() - lastSent > 40) {
+                conn.send({ type: 'move', x: Math.round(player.x), y: Math.round(player.y) });
+                lastSent = Date.now();
+            }
+
             for (let i = drops.length - 1; i >= 0; i--) {
                 let d = drops[i];
                 d.vy += 0.3;
                 let nextY = d.y + d.vy;
-                let bx = Math.floor((d.x + 8) / BLOCK_SIZE);
-                let by = Math.floor((nextY + 16) / BLOCK_SIZE);
-
-                if (by < WORLD_H && bx >= 0 && bx < WORLD_W && world[bx][by] === 0) {
-                    d.y = nextY;
-                } else {
-                    d.vy = 0;
-                }
+                let bx = Math.floor((d.x + 8) / BLOCK_SIZE), by = Math.floor((nextY + 16) / BLOCK_SIZE);
+                if (by < WORLD_H && bx >= 0 && bx < WORLD_W && world[bx][by] === 0) d.y = nextY;
+                else d.vy = 0;
 
                 if (Math.abs(player.x - d.x) < BLOCK_SIZE && Math.abs(player.y + player.h/2 - d.y) < BLOCK_SIZE) {
                     inventory[d.type]++;
@@ -327,20 +272,14 @@
                 }
             }
 
-            camera.x = player.x + player.w / 2 - canvas.width / 2;
-            camera.y = player.y + player.h / 2 - canvas.height / 2;
-
-            camera.x = Math.max(0, Math.min(camera.x, WORLD_W * BLOCK_SIZE - canvas.width));
-            camera.y = Math.max(0, Math.min(camera.y, WORLD_H * BLOCK_SIZE - canvas.height));
+            camera.x = Math.max(0, Math.min(player.x + player.w / 2 - canvas.width / 2, WORLD_W * BLOCK_SIZE - canvas.width));
+            camera.y = Math.max(0, Math.min(player.y + player.h / 2 - canvas.height / 2, WORLD_H * BLOCK_SIZE - canvas.height));
         }
 
         function draw() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-            const startCol = Math.floor(camera.x / BLOCK_SIZE);
-            const endCol = startCol + Math.ceil(canvas.width / BLOCK_SIZE) + 1;
-            const startRow = Math.floor(camera.y / BLOCK_SIZE);
-            const endRow = startRow + Math.ceil(canvas.height / BLOCK_SIZE) + 1;
+            const startCol = Math.floor(camera.x / BLOCK_SIZE), endCol = startCol + Math.ceil(canvas.width / BLOCK_SIZE) + 1;
+            const startRow = Math.floor(camera.y / BLOCK_SIZE), endRow = startRow + Math.ceil(canvas.height / BLOCK_SIZE) + 1;
 
             for (let x = Math.max(0, startCol); x < Math.min(WORLD_W, endCol); x++) {
                 for (let y = Math.max(0, startRow); y < Math.min(WORLD_H, endRow); y++) {
@@ -361,18 +300,22 @@
                 ctx.strokeRect(d.x - camera.x, d.y - camera.y, 16, 16);
             }
 
+            // Отрисовка друга (синий)
+            if (friend) {
+                ctx.fillStyle = '#1E88E5';
+                ctx.fillRect(friend.x - camera.x, friend.y - camera.y, player.w, player.h);
+                ctx.fillStyle = '#FFCC80';
+                ctx.fillRect(friend.x - camera.x, friend.y - camera.y, player.w, player.h * 0.35);
+            }
+
+            // Отрисовка себя (красный)
             ctx.fillStyle = '#E53935';
             ctx.fillRect(player.x - camera.x, player.y - camera.y, player.w, player.h);
             ctx.fillStyle = '#FFCC80';
             ctx.fillRect(player.x - camera.x, player.y - camera.y, player.w, player.h * 0.35);
         }
 
-        function loop() {
-            update();
-            draw();
-            requestAnimationFrame(loop);
-        }
-
+        function loop() { update(); draw(); requestAnimationFrame(loop); }
         loop();
     </script>
 </body>

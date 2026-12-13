@@ -21,20 +21,22 @@
         .color-box { width: 15px; height: 15px; border: 1px solid #fff; }
         #mp-btn {
             position: absolute; top: 10px; right: 10px; background: #FF9800; color: white;
-            border: 2px solid #fff; border-radius: 10px; padding: 6px 10px; font-weight: bold; font-size: 13px; z-index: 15;
+            border: 2px solid #fff; border-radius: 10px; padding: 8px 12px; font-weight: bold; font-size: 14px; z-index: 15;
+            touch-action: manipulation;
         }
         #mp-modal {
             display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-            background: rgba(25, 25, 25, 0.96); color: white; padding: 16px; border-radius: 15px;
-            border: 2px solid #FFD700; text-align: center; z-index: 20; width: 300px; max-height: 90vh; overflow-y: auto;
+            background: rgba(25, 25, 25, 0.96); color: white; padding: 20px; border-radius: 15px;
+            border: 2px solid #FFD700; text-align: center; z-index: 20; width: 290px;
         }
-        #mp-modal textarea {
-            width: 100%; height: 60px; padding: 6px; margin: 6px 0; border-radius: 8px; border: none;
-            font-size: 11px; touch-action: auto; user-select: auto; -webkit-user-select: auto;
+        #mp-modal * { touch-action: manipulation; user-select: text; -webkit-user-select: text; }
+        #mp-modal input {
+            width: 100%; padding: 10px; margin: 10px 0; border-radius: 8px; border: none;
+            text-align: center; font-size: 18px; font-weight: bold; background: #fff; color: #000;
         }
         .m-btn {
-            width: 100%; padding: 9px; margin: 4px 0; border-radius: 8px; border: none;
-            font-weight: bold; font-size: 14px; color: white; cursor: pointer;
+            width: 100%; padding: 11px; margin: 5px 0; border-radius: 8px; border: none;
+            font-weight: bold; font-size: 15px; color: white;
         }
         .controls { position: absolute; bottom: 20px; width: 100%; display: flex; justify-content: space-between; padding: 0 20px; pointer-events: none; }
         .btn-group { display: flex; gap: 15px; pointer-events: auto; }
@@ -49,19 +51,14 @@
     <button id="mp-btn" onclick="toggleModal()">👥 Играть вдвоем</button>
 
     <div id="mp-modal">
-        <h3 style="margin:0 0 8px 0">Игра по одной сети</h3>
-        <div id="mp-status" style="color:#FFD700; margin-bottom:8px; font-size:13px;">Одиночный режим</div>
+        <h3 style="margin:0 0 10px 0">БОБРИКРАФТ Сеть</h3>
+        <div id="mp-status" style="color:#FFD700; margin-bottom:12px; font-size:15px; font-weight:bold;">Одиночный режим</div>
         
-        <button class="m-btn" style="background:#4CAF50" onclick="createHost()">1. Создать комнату (Хост)</button>
-        <textarea id="out-key" readonly placeholder="Тут появится твой ключ для друга..."></textarea>
-        <button class="m-btn" style="background:#FF9800" onclick="copyKey()">Скопировать ключ</button>
-
-        <hr style="border-color:#444; margin:10px 0;">
-
-        <textarea id="in-key" placeholder="Вставь сюда ключ от друга..."></textarea>
-        <button class="m-btn" style="background:#2196F3" onclick="applyKey()">2. Подключить / Принять ответ</button>
-        
-        <button class="m-btn" style="background:#666; margin-top:8px;" onclick="toggleModal()">Закрыть</button>
+        <button class="m-btn" style="background:#4CAF50" onclick="createRoom()">Создать комнату</button>
+        <hr style="border-color:#444; margin:12px 0;">
+        <input type="number" id="room-code" placeholder="Введи 4 цифры друга">
+        <button class="m-btn" style="background:#2196F3" onclick="joinRoom()">Войти по коду</button>
+        <button class="m-btn" style="background:#666; margin-top:10px;" onclick="toggleModal()">Закрыть</button>
     </div>
 
     <div id="ui-inventory">
@@ -104,35 +101,41 @@
             document.getElementById('slot-' + type).classList.add('active');
         }
 
-        // Генерация мира
-        let surfaceMap = [], surfaceHeight = 12;
-        for (let x = 0; x < WORLD_W; x++) {
-            world[x] = [];
-            surfaceHeight = Math.max(8, Math.min(18, surfaceHeight + Math.floor(Math.random() * 3) - 1));
-            surfaceMap[x] = surfaceHeight;
-            for (let y = 0; y < WORLD_H; y++) {
-                if (y < surfaceHeight) world[x][y] = 0;
-                else if (y === surfaceHeight) world[x][y] = 1;
-                else if (y < surfaceHeight + 4) world[x][y] = 2;
-                else if (y === WORLD_H - 1) world[x][y] = 4;
-                else world[x][y] = 3;
+        // Генерация мира по зерну (seed), чтобы у обоих игроков мир был одинаковым без пересылки!
+        function generateWorld(seed) {
+            let s = seed;
+            function rand() { s = (s * 9301 + 49297) % 233280; return s / 233280; }
+            
+            world = [];
+            let surfaceMap = [], surfaceHeight = 12;
+            for (let x = 0; x < WORLD_W; x++) {
+                world[x] = [];
+                surfaceHeight = Math.max(8, Math.min(18, surfaceHeight + Math.floor(rand() * 3) - 1));
+                surfaceMap[x] = surfaceHeight;
+                for (let y = 0; y < WORLD_H; y++) {
+                    if (y < surfaceHeight) world[x][y] = 0;
+                    else if (y === surfaceHeight) world[x][y] = 1;
+                    else if (y < surfaceHeight + 4) world[x][y] = 2;
+                    else if (y === WORLD_H - 1) world[x][y] = 4;
+                    else world[x][y] = 3;
+                }
+            }
+            let lastTreeX = 3;
+            for (let x = 4; x < WORLD_W - 4; x++) {
+                if (x - lastTreeX >= 5 && rand() < 0.35) {
+                    let gy = surfaceMap[x], th = 3 + Math.floor(rand() * 2);
+                    for (let h = 1; h <= th; h++) if (gy - h >= 0) world[x][gy - h] = 5;
+                    for (let lx = x - 1; lx <= x + 1; lx++)
+                        for (let ly = gy - th - 2; ly <= gy - th; ly++)
+                            if (ly >= 0 && world[lx][ly] === 0) world[lx][ly] = 6;
+                    lastTreeX = x;
+                }
             }
         }
-        let lastTreeX = 3;
-        for (let x = 4; x < WORLD_W - 4; x++) {
-            if (x - lastTreeX >= 5 && Math.random() < 0.35) {
-                let gy = surfaceMap[x], th = 3 + Math.floor(Math.random() * 2);
-                for (let h = 1; h <= th; h++) if (gy - h >= 0) world[x][gy - h] = 5;
-                for (let lx = x - 1; lx <= x + 1; lx++)
-                    for (let ly = gy - th - 2; ly <= gy - th; ly++)
-                        if (ly >= 0 && world[lx][ly] === 0) world[lx][ly] = 6;
-                lastTreeX = x;
-            }
-        }
+        generateWorld(Math.floor(Math.random() * 9000) + 1000);
 
-        // --- ЛОКАЛЬНЫЙ WEBRTC БЕЗ ВНЕШНИХ СЕРВЕРОВ ---
-        let pc = null, dc = null, isHost = false;
-        const rtcConfig = { iceServers: [] };
+        // --- БЫСТРОЕ ПОДКЛЮЧЕНИЕ ПО КОДУ (БЕЗ БИБЛИОТЕК) ---
+        let ws = null, myId = Math.random().toString(36).substr(2, 6), roomCode = null;
 
         function toggleModal() {
             const m = document.getElementById('mp-modal');
@@ -140,22 +143,37 @@
         }
         function setStatus(txt) { document.getElementById('mp-status').innerText = txt; }
 
-        function setupDataChannel(channel) {
-            dc = channel;
-            dc.onopen = () => {
-                setStatus('Соединение установлено!');
+        function connectRoom(code, isHost) {
+            if (ws) ws.close();
+            roomCode = code;
+            const seed = parseInt(code);
+            if (!isNaN(seed)) generateWorld(seed);
+
+            setStatus('Подключение...');
+            ws = new WebSocket('wss://https://socketsbay.com');
+
+            ws.onopen = () => {
+                setStatus(isHost ? 'Комната создана! Код: ' + code : 'Вы в комнате ' + code + '!');
                 document.getElementById('mp-btn').style.background = '#4CAF50';
-                document.getElementById('mp-btn').innerText = '🟢 В сети';
-                if (isHost) sendNet({ type: 'world', world: world });
+                document.getElementById('mp-btn').innerText = '🟢 Код: ' + code;
+                sendNet({ type: 'hello' });
             };
-            dc.onmessage = (e) => {
-                const data = JSON.parse(e.data);
-                if (data.type === 'world') world = data.world;
-                else if (data.type === 'block') world[data.x][data.y] = data.val;
-                else if (data.type === 'move') friend = { x: data.x, y: data.y };
+            ws.onmessage = (e) => {
+                try {
+                    const msg = JSON.parse(e.data);
+                    if (msg.room !== roomCode || msg.sender === myId) return;
+                    if (msg.type === 'hello') {
+                        setStatus('Друг в игре! (Код: ' + code + ')');
+                        sendNet({ type: 'move', x: Math.round(player.x), y: Math.round(player.y) });
+                    } else if (msg.type === 'block') {
+                        world[msg.x][msg.y] = msg.val;
+                    } else if (msg.type === 'move') {
+                        friend = { x: msg.x, y: msg.y };
+                    }
+                } catch (err) {}
             };
-            dc.onclose = () => {
-                setStatus('Друг вышел');
+            ws.onerror = () => setStatus('Ошибка соединения, попробуй еще раз');
+            ws.onclose = () => {
                 document.getElementById('mp-btn').style.background = '#FF9800';
                 document.getElementById('mp-btn').innerText = '👥 Играть вдвоем';
                 friend = null;
@@ -163,61 +181,22 @@
         }
 
         function sendNet(obj) {
-            if (dc && dc.readyState === 'open') dc.send(JSON.stringify(obj));
-        }
-
-        async function createHost() {
-            try {
-                isHost = true;
-                setStatus('Генерация ключа...');
-                pc = new RTCPeerConnection(rtcConfig);
-                setupDataChannel(pc.createDataChannel('game'));
-                pc.onicecandidate = (e) => {
-                    if (!e.candidate) {
-                        document.getElementById('out-key').value = btoa(JSON.stringify(pc.localDescription));
-                        setStatus('Ключ готов! Скопируй и отправь другу');
-                    }
-                };
-                const offer = await pc.createOffer();
-                await pc.setLocalDescription(offer);
-            } catch (err) {
-                setStatus('Ошибка: ' + err.message);
+            if (ws && ws.readyState === 1 && roomCode) {
+                obj.room = roomCode;
+                obj.sender = myId;
+                ws.send(JSON.stringify(obj));
             }
         }
 
-        async function applyKey() {
-            const raw = document.getElementById('in-key').value.trim();
-            if (!raw) return;
-            try {
-                const desc = JSON.parse(atob(raw));
-                if (desc.type === 'offer') {
-                    isHost = false;
-                    setStatus('Создаем ответный ключ...');
-                    pc = new RTCPeerConnection(rtcConfig);
-                    pc.ondatachannel = (e) => setupDataChannel(e.channel);
-                    pc.onicecandidate = (e) => {
-                        if (!e.candidate) {
-                            document.getElementById('out-key').value = btoa(JSON.stringify(pc.localDescription));
-                            setStatus('Отправь свой ключ обратно хосту!');
-                        }
-                    };
-                    await pc.setRemoteDescription(desc);
-                    const answer = await pc.createAnswer();
-                    await pc.setLocalDescription(answer);
-                } else if (desc.type === 'answer' && pc) {
-                    await pc.setRemoteDescription(desc);
-                    setStatus('Подключаемся...');
-                }
-            } catch (e) {
-                setStatus('Неверный ключ!');
-            }
+        function createRoom() {
+            const code = String(Math.floor(1000 + Math.random() * 9000));
+            connectRoom(code, true);
         }
 
-        function copyKey() {
-            const el = document.getElementById('out-key');
-            el.select();
-            document.execCommand('copy');
-            setStatus('Ключ скопирован в буфер!');
+        function joinRoom() {
+            const code = document.getElementById('room-code').value.trim();
+            if (code.length < 4) { setStatus('Введи 4 цифры!'); return; }
+            connectRoom(code, false);
         }
 		        const player = { x: 2 * BLOCK_SIZE, y: 2 * BLOCK_SIZE, w: BLOCK_SIZE * 0.7, h: BLOCK_SIZE * 1.6, vx: 0, vy: 0, speed: 4, jumpPower: -9.5, grounded: false };
         const keys = { left: false, right: false, jump: false };
@@ -290,7 +269,7 @@
                 player.vy = 0;
             }
 
-            if (Date.now() - lastSent > 40) {
+            if (Date.now() - lastSent > 50) {
                 sendNet({ type: 'move', x: Math.round(player.x), y: Math.round(player.y) });
                 lastSent = Date.now();
             }

@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>БОБРИКРАФТ Online</title>
-    <script src="https://jsdelivr.net"></script>
     <style>
         * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: none; }
         body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background-color: #87CEEB; font-family: sans-serif; }
@@ -26,16 +25,16 @@
         }
         #mp-modal {
             display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-            background: rgba(25, 25, 25, 0.95); color: white; padding: 20px; border-radius: 15px;
-            border: 2px solid #FFD700; text-align: center; z-index: 20; width: 280px;
+            background: rgba(25, 25, 25, 0.96); color: white; padding: 16px; border-radius: 15px;
+            border: 2px solid #FFD700; text-align: center; z-index: 20; width: 300px; max-height: 90vh; overflow-y: auto;
         }
-        #mp-modal input {
-            width: 100%; padding: 10px; margin: 10px 0; border-radius: 8px; border: none;
-            text-align: center; font-size: 18px; font-weight: bold; touch-action: auto; user-select: auto; -webkit-user-select: auto;
+        #mp-modal textarea {
+            width: 100%; height: 60px; padding: 6px; margin: 6px 0; border-radius: 8px; border: none;
+            font-size: 11px; touch-action: auto; user-select: auto; -webkit-user-select: auto;
         }
         .m-btn {
-            width: 100%; padding: 10px; margin: 5px 0; border-radius: 8px; border: none;
-            font-weight: bold; font-size: 15px; color: white; cursor: pointer;
+            width: 100%; padding: 9px; margin: 4px 0; border-radius: 8px; border: none;
+            font-weight: bold; font-size: 14px; color: white; cursor: pointer;
         }
         .controls { position: absolute; bottom: 20px; width: 100%; display: flex; justify-content: space-between; padding: 0 20px; pointer-events: none; }
         .btn-group { display: flex; gap: 15px; pointer-events: auto; }
@@ -45,17 +44,24 @@
         }
         .btn:active { background: rgba(255, 255, 255, 0.8); }
     </style>
-</head><body>
+</head>
+<body>
     <button id="mp-btn" onclick="toggleModal()">👥 Играть вдвоем</button>
 
     <div id="mp-modal">
-        <h3 style="margin-top:0">Мультиплеер</h3>
-        <div id="mp-status" style="color:#FFD700; margin-bottom:10px; font-size:14px;">Одиночный режим</div>
-        <button class="m-btn" style="background:#4CAF50" onclick="createRoom()">Создать комнату</button>
-        <hr style="border-color:#444; margin:12px 0;">
-        <input type="number" id="room-code-input" placeholder="Код друга (4 цифры)">
-        <button class="m-btn" style="background:#2196F3" onclick="joinRoom()">Войти по коду</button>
-        <button class="m-btn" style="background:#666; margin-top:10px;" onclick="toggleModal()">Закрыть</button>
+        <h3 style="margin:0 0 8px 0">Прямое подключение</h3>
+        <div id="mp-status" style="color:#FFD700; margin-bottom:8px; font-size:13px;">Одиночный режим</div>
+        
+        <button class="m-btn" style="background:#4CAF50" onclick="createHost()">1. Создать комнату (Хост)</button>
+        <textarea id="out-key" readonly placeholder="Тут появится твой ключ для друга..."></textarea>
+        <button class="m-btn" style="background:#FF9800" onclick="copyKey()">Скопировать ключ</button>
+
+        <hr style="border-color:#444; margin:10px 0;">
+
+        <textarea id="in-key" placeholder="Вставь сюда ключ от друга..."></textarea>
+        <button class="m-btn" style="background:#2196F3" onclick="applyKey()">2. Подключить / Принять ответ</button>
+        
+        <button class="m-btn" style="background:#666; margin-top:8px;" onclick="toggleModal()">Закрыть</button>
     </div>
 
     <div id="ui-inventory">
@@ -124,68 +130,92 @@
             }
         }
 
-        // --- МУЛЬТИПЛЕЕР (PeerJS) ---
-        let peer = null, conn = null;
+        // --- ВСТРОЕННЫЙ WEBRTC БЕЗ БИБЛИОТЕК ---
+        let pc = null, dc = null, isHost = false;
+        const rtcConfig = { iceServers: [{ urls: 'stun:https://google.com' }] };
+
         function toggleModal() {
             const m = document.getElementById('mp-modal');
             m.style.display = m.style.display === 'block' ? 'none' : 'block';
         }
-        function setStatus(txt) {
-            document.getElementById('mp-status').innerText = txt;
-        }
-        function setupConnection(c) {
-            conn = c;
-            conn.on('open', () => {
-                setStatus('Друг подключен!');
+        function setStatus(txt) { document.getElementById('mp-status').innerText = txt; }
+
+        function setupDataChannel(channel) {
+            dc = channel;
+            dc.onopen = () => {
+                setStatus('Соединение установлено!');
                 document.getElementById('mp-btn').style.background = '#4CAF50';
                 document.getElementById('mp-btn').innerText = '🟢 В сети';
-                if (peer && peer.id.startsWith('bobri-')) {
-                    conn.send({ type: 'world', world: world });
-                }
-            });
-            conn.on('data', (data) => {
+                if (isHost) sendNet({ type: 'world', world: world });
+            };
+            dc.onmessage = (e) => {
+                const data = JSON.parse(e.data);
                 if (data.type === 'world') world = data.world;
                 else if (data.type === 'block') world[data.x][data.y] = data.val;
                 else if (data.type === 'move') friend = { x: data.x, y: data.y };
-            });
-            conn.on('close', () => {
-                setStatus('Друг отключился');
+            };
+            dc.onclose = () => {
+                setStatus('Друг вышел');
                 document.getElementById('mp-btn').style.background = '#FF9800';
                 document.getElementById('mp-btn').innerText = '👥 Играть вдвоем';
                 friend = null;
-            });
+            };
         }
-        function createRoom() {
-            if (typeof Peer === 'undefined') {
-                setStatus('Ошибка: библиотека не загрузилась');
-                return;
-            }
-            if (peer) peer.destroy();
-            const code = Math.floor(1000 + Math.random() * 9000);
-            setStatus('Создание...');
-            peer = new Peer('bobri-' + code);
-            peer.on('open', () => {
-                setStatus('Твой код: ' + code + ' (жди друга)');
-            });
-            peer.on('connection', (c) => setupConnection(c));
-            peer.on('error', () => setStatus('Ошибка сети, попробуй снова'));
+
+        function sendNet(obj) {
+            if (dc && dc.readyState === 'open') dc.send(JSON.stringify(obj));
         }
-        function joinRoom() {
-            if (typeof Peer === 'undefined') {
-                setStatus('Ошибка: библиотека не загрузилась');
-                return;
+
+        async function createHost() {
+            isHost = true;
+            setStatus('Генерация ключа...');
+            pc = new RTCPeerConnection(rtcConfig);
+            setupDataChannel(pc.createDataChannel('game'));
+            pc.onicecandidate = (e) => {
+                if (!e.candidate) {
+                    document.getElementById('out-key').value = btoa(JSON.stringify(pc.localDescription));
+                    setStatus('Ключ готов! Скопируй и отправь другу');
+                }
+            };
+            const offer = await pc.createOffer();
+            await pc.setLocalDescription(offer);
+        }
+
+        async function applyKey() {
+            const raw = document.getElementById('in-key').value.trim();
+            if (!raw) return;
+            try {
+                const desc = JSON.parse(atob(raw));
+                if (desc.type === 'offer') {
+                    isHost = false;
+                    setStatus('Создаем ответный ключ...');
+                    pc = new RTCPeerConnection(rtcConfig);
+                    pc.ondatachannel = (e) => setupDataChannel(e.channel);
+                    pc.onicecandidate = (e) => {
+                        if (!e.candidate) {
+                            document.getElementById('out-key').value = btoa(JSON.stringify(pc.localDescription));
+                            setStatus('Отправь свой ключ обратно хосту!');
+                        }
+                    };
+                    await pc.setRemoteDescription(desc);
+                    const answer = await pc.createAnswer();
+                    await pc.setLocalDescription(answer);
+                } else if (desc.type === 'answer' && pc) {
+                    await pc.setRemoteDescription(desc);
+                    setStatus('Подключаемся...');
+                }
+            } catch (e) {
+                setStatus('Неверный ключ!');
             }
-            const code = document.getElementById('room-code-input').value.trim();
-            if (!code) return;
-            if (peer) peer.destroy();
-            setStatus('Подключение к ' + code + '...');
-            peer = new Peer();
-            peer.on('open', () => {
-                const c = peer.connect('bobri-' + code);
-                setupConnection(c);
-            });
-            peer.on('error', () => setStatus('Комната не найдена'));
-        }        const player = { x: 2 * BLOCK_SIZE, y: 2 * BLOCK_SIZE, w: BLOCK_SIZE * 0.7, h: BLOCK_SIZE * 1.6, vx: 0, vy: 0, speed: 4, jumpPower: -9.5, grounded: false };
+        }
+
+        function copyKey() {
+            const el = document.getElementById('out-key');
+            el.select();
+            document.execCommand('copy');
+            setStatus('Ключ скопирован в буфер!');
+        }
+		        const player = { x: 2 * BLOCK_SIZE, y: 2 * BLOCK_SIZE, w: BLOCK_SIZE * 0.7, h: BLOCK_SIZE * 1.6, vx: 0, vy: 0, speed: 4, jumpPower: -9.5, grounded: false };
         const keys = { left: false, right: false, jump: false };
 
         function bindBtn(id, key) {
@@ -211,13 +241,13 @@
                     const blockType = world[bx][by];
                     if (blockType > 0 && blockType !== 4) {
                         world[bx][by] = 0;
-                        if (conn && conn.open) conn.send({ type: 'block', x: bx, y: by, val: 0 });
+                        sendNet({ type: 'block', x: bx, y: by, val: 0 });
                         drops.push({ x: bx * BLOCK_SIZE + BLOCK_SIZE / 4, y: by * BLOCK_SIZE + BLOCK_SIZE / 4, type: blockType, vy: -3 });
                     } else if (blockType === 0 && inventory[selectedBlock] > 0) {
                         const overlap = player.x < (bx + 1) * BLOCK_SIZE && player.x + player.w > bx * BLOCK_SIZE && player.y < (by + 1) * BLOCK_SIZE && player.y + player.h > by * BLOCK_SIZE;
                         if (!overlap) {
                             world[bx][by] = selectedBlock;
-                            if (conn && conn.open) conn.send({ type: 'block', x: bx, y: by, val: selectedBlock });
+                            sendNet({ type: 'block', x: bx, y: by, val: selectedBlock });
                             inventory[selectedBlock]--;
                             document.getElementById('cnt-' + selectedBlock).innerText = inventory[selectedBlock];
                         }
@@ -236,7 +266,8 @@
                 }
             }
             return false;
-				}        let lastSent = 0;
+		}
+		        let lastSent = 0;
         function update() {
             if (keys.left) player.vx = -player.speed;
             else if (keys.right) player.vx = player.speed;
@@ -255,8 +286,8 @@
                 player.vy = 0;
             }
 
-            if (conn && conn.open && Date.now() - lastSent > 40) {
-                conn.send({ type: 'move', x: Math.round(player.x), y: Math.round(player.y) });
+            if (Date.now() - lastSent > 40) {
+                sendNet({ type: 'move', x: Math.round(player.x), y: Math.round(player.y) });
                 lastSent = Date.now();
             }
 
@@ -323,6 +354,3 @@
     </script>
 </body>
 </html>
-
-		
-		

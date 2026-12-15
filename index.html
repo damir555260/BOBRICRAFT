@@ -3,40 +3,90 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>БОБРИКРАФТ Online</title>
+    <title>БОБРИКРАФТ — Снапшот 1. Версии 1.0</title>
     <style>
         * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: none; }
         body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background-color: #87CEEB; font-family: sans-serif; }
         canvas { display: block; width: 100%; height: 100%; }
-        #ui-inventory {
-            position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
-            display: flex; gap: 6px; background: rgba(0, 0, 0, 0.55); padding: 5px 8px;
-            border-radius: 12px; color: white; font-weight: bold; font-size: 14px; z-index: 10;
+
+        #main-menu {
+            position: fixed; inset: 0; z-index: 50;
+            background: linear-gradient(180deg, #56ab2f 0%, #3b6e22 45%, #3e2723 46%, #211512 100%);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 18px; color: #fff;
         }
-        .inv-slot {
-            display: flex; align-items: center; gap: 4px; padding: 4px 7px;
-            border-radius: 8px; border: 2px solid transparent; background: rgba(255, 255, 255, 0.1);
+        #main-menu * { touch-action: manipulation; user-select: text; -webkit-user-select: text; }
+        .game-title {
+            font-size: 32px; font-weight: 900; letter-spacing: 2px;
+            text-shadow: 0 4px 0 #1b1b1b; margin: 0; text-align: center; color: #FFE082;
         }
-        .inv-slot.active { border-color: #FFD700; background: rgba(255, 255, 255, 0.3); }
-        .color-box { width: 15px; height: 15px; border: 1px solid #fff; }
-        #mp-btn {
-            position: absolute; top: 10px; right: 10px; background: #FF9800; color: white;
-            border: 2px solid #fff; border-radius: 10px; padding: 6px 10px; font-weight: bold; font-size: 13px; z-index: 15;
+        .version-badge {
+            margin: 6px 0 14px 0; padding: 4px 10px; border-radius: 8px;
+            background: rgba(0, 0, 0, 0.45); font-size: 13px; color: #E0E0E0;
         }
-        #mp-modal {
-            display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-            background: rgba(25, 25, 25, 0.96); color: white; padding: 16px; border-radius: 15px;
-            border: 2px solid #FFD700; text-align: center; z-index: 20; width: 300px; max-height: 90vh; overflow-y: auto;
+        .menu-card {
+            width: 100%; max-width: 340px; background: rgba(20, 20, 20, 0.85);
+            border: 2px solid #8D6E63; border-radius: 14px; padding: 14px;
+            display: flex; flex-direction: column; gap: 10px;
         }
-        #mp-modal textarea {
-            width: 100%; height: 60px; padding: 6px; margin: 6px 0; border-radius: 8px; border: none;
-            font-size: 11px; touch-action: auto; user-select: auto; -webkit-user-select: auto;
+        .create-row { display: flex; gap: 6px; }
+        .create-row input {
+            flex: 1; min-width: 0; padding: 10px; border-radius: 8px; border: none;
+            font-size: 14px; background: #fff; color: #111; font-weight: bold;
         }
         .m-btn {
-            width: 100%; padding: 9px; margin: 4px 0; border-radius: 8px; border: none;
-            font-weight: bold; font-size: 14px; color: white; cursor: pointer;
+            padding: 10px 12px; border-radius: 8px; border: none;
+            font-weight: bold; font-size: 14px; color: #fff; background: #4CAF50;
         }
-        .controls { position: absolute; bottom: 20px; width: 100%; display: flex; justify-content: space-between; padding: 0 20px; pointer-events: none; }
+        .m-btn.del { background: #C62828; padding: 8px 10px; font-size: 13px; }
+        .m-btn.play { background: #2E7D32; padding: 8px 12px; font-size: 13px; }
+        #worlds-list {
+            max-height: 190px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;
+        }
+        .world-item {
+            display: flex; align-items: center; justify-content: space-between; gap: 6px;
+            background: rgba(255, 255, 255, 0.08); padding: 8px 10px; border-radius: 10px;
+        }
+        .world-meta { overflow: hidden; }
+        .world-name { font-weight: bold; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .world-sub { font-size: 11px; color: #BDBDBD; }
+        .world-actions { display: flex; gap: 6px; flex-shrink: 0; }
+        .empty-msg { text-align: center; color: #BDBDBD; font-size: 13px; padding: 12px 0; }
+
+        #top-left-bar {
+            position: absolute; top: 10px; left: 10px; z-index: 15;
+            display: none; align-items: center; gap: 6px;
+        }
+        #menu-btn {
+            background: rgba(0, 0, 0, 0.65); color: #fff; border: 2px solid #FFD700;
+            border-radius: 10px; padding: 6px 10px; font-weight: bold; font-size: 13px;
+            touch-action: manipulation;
+        }
+        #save-toast {
+            background: rgba(46, 125, 50, 0.9); color: #fff; padding: 5px 8px;
+            border-radius: 8px; font-size: 11px; font-weight: bold; opacity: 0; transition: opacity 0.25s;
+        }
+        #ui-inventory {
+            position: absolute; top: 10px; right: 10px;
+            display: none; gap: 5px; background: rgba(0, 0, 0, 0.55); padding: 5px 7px;
+            border-radius: 12px; color: white; font-weight: bold; font-size: 13px; z-index: 10;
+        }
+        .inv-slot {
+            display: flex; align-items: center; gap: 4px; padding: 4px 6px;
+            border-radius: 8px; border: 2px solid transparent; background: rgba(255, 255, 255, 0.1);
+            touch-action: manipulation;
+        }
+        .inv-slot.active { border-color: #FFD700; background: rgba(255, 255, 255, 0.3); }
+        .color-box { width: 14px; height: 14px; border: 1px solid #fff; }
+        #hud-version {
+            position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%);
+            font-size: 10px; color: rgba(255, 255, 255, 0.8); text-shadow: 0 1px 2px #000;
+            pointer-events: none; z-index: 10; display: none; white-space: nowrap;
+        }
+        .controls {
+            position: absolute; bottom: 22px; width: 100%; display: none;
+            justify-content: space-between; padding: 0 20px; pointer-events: none;
+        }
         .btn-group { display: flex; gap: 15px; pointer-events: auto; }
         .btn {
             width: 65px; height: 65px; background: rgba(255, 255, 255, 0.4); border: 3px solid rgba(255, 255, 255, 0.8);
@@ -46,22 +96,21 @@
     </style>
 </head>
 <body>
-    <button id="mp-btn" onclick="toggleModal()">👥 Играть вдвоем</button>
+    <div id="main-menu">
+        <h1 class="game-title">БОБРИКРАФТ</h1>
+        <div class="version-badge" id="menu-version"></div>
+        <div class="menu-card">
+            <div class="create-row">
+                <input type="text" id="new-world-name" maxlength="20" placeholder="Название нового мира">
+                <button class="m-btn" onclick="createNewWorld()">Создать</button>
+            </div>
+            <div id="worlds-list"></div>
+        </div>
+    </div>
 
-    <div id="mp-modal">
-        <h3 style="margin:0 0 8px 0">Игра по одной сети</h3>
-        <div id="mp-status" style="color:#FFD700; margin-bottom:8px; font-size:13px;">Одиночный режим</div>
-        
-        <button class="m-btn" style="background:#4CAF50" onclick="createHost()">1. Создать комнату (Хост)</button>
-        <textarea id="out-key" readonly placeholder="Тут появится твой ключ для друга..."></textarea>
-        <button class="m-btn" style="background:#FF9800" onclick="copyKey()">Скопировать ключ</button>
-
-        <hr style="border-color:#444; margin:10px 0;">
-
-        <textarea id="in-key" placeholder="Вставь сюда ключ от друга..."></textarea>
-        <button class="m-btn" style="background:#2196F3" onclick="applyKey()">2. Подключить / Принять ответ</button>
-        
-        <button class="m-btn" style="background:#666; margin-top:8px;" onclick="toggleModal()">Закрыть</button>
+    <div id="top-left-bar">
+        <button id="menu-btn" onclick="exitToMenu()">☰ Меню</button>
+        <div id="save-toast">Сохранено</div>
     </div>
 
     <div id="ui-inventory">
@@ -73,8 +122,9 @@
     </div>
 
     <canvas id="gameCanvas"></canvas>
+    <div id="hud-version"></div>
 
-    <div class="controls">
+    <div class="controls" id="game-controls">
         <div class="btn-group">
             <div class="btn" id="btn-left">◀</div>
             <div class="btn" id="btn-right">▶</div>
@@ -82,9 +132,13 @@
         <div class="btn-group">
             <div class="btn" id="btn-jump">▲</div>
         </div>
-    </div>
+	</div>
+	    <script>
+        const GAME_VERSION = 'Снапшот 1. Версии 1.0';
+        const STORAGE_KEY = 'bobrikraft_worlds_v1';
+        document.getElementById('menu-version').innerText = GAME_VERSION;
+        document.getElementById('hud-version').innerText = 'БОБРИКРАФТ • ' + GAME_VERSION;
 
-    <script>
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
         function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
@@ -94,9 +148,13 @@
         const WORLD_W = 100, WORLD_H = 30, BLOCK_SIZE = 36;
         const COLORS = { 1: '#4CAF50', 2: '#795548', 3: '#9E9E9E', 4: '#212121', 5: '#5D4037', 6: '#2E7D32' };
 
-        let world = [], drops = [], friend = null;
+        let world = Array.from({ length: WORLD_W }, () => Array(WORLD_H).fill(0));
+        let drops = [];
         let inventory = { 1: 0, 2: 0, 3: 0, 5: 0, 6: 0 };
         let selectedBlock = 1;
+        let currentWorldId = null;
+        let inGame = false;
+        let toastTimer = null;
 
         function selectSlot(type) {
             selectedBlock = type;
@@ -104,128 +162,188 @@
             document.getElementById('slot-' + type).classList.add('active');
         }
 
-        // Генерация мира
-        let surfaceMap = [], surfaceHeight = 12;
-        for (let x = 0; x < WORLD_W; x++) {
-            world[x] = [];
-            surfaceHeight = Math.max(8, Math.min(18, surfaceHeight + Math.floor(Math.random() * 3) - 1));
-            surfaceMap[x] = surfaceHeight;
-            for (let y = 0; y < WORLD_H; y++) {
-                if (y < surfaceHeight) world[x][y] = 0;
-                else if (y === surfaceHeight) world[x][y] = 1;
-                else if (y < surfaceHeight + 4) world[x][y] = 2;
-                else if (y === WORLD_H - 1) world[x][y] = 4;
-                else world[x][y] = 3;
-            }
-        }
-        let lastTreeX = 3;
-        for (let x = 4; x < WORLD_W - 4; x++) {
-            if (x - lastTreeX >= 5 && Math.random() < 0.35) {
-                let gy = surfaceMap[x], th = 3 + Math.floor(Math.random() * 2);
-                for (let h = 1; h <= th; h++) if (gy - h >= 0) world[x][gy - h] = 5;
-                for (let lx = x - 1; lx <= x + 1; lx++)
-                    for (let ly = gy - th - 2; ly <= gy - th; ly++)
-                        if (ly >= 0 && world[lx][ly] === 0) world[lx][ly] = 6;
-                lastTreeX = x;
-            }
+        function refreshInventoryUI() {
+            [1, 2, 3, 5, 6].forEach(t => {
+                document.getElementById('cnt-' + t).innerText = inventory[t] || 0;
+            });
         }
 
-        // --- ЛОКАЛЬНЫЙ WEBRTC БЕЗ ВНЕШНИХ СЕРВЕРОВ ---
-        let pc = null, dc = null, isHost = false;
-        const rtcConfig = { iceServers: [] };
-
-        function toggleModal() {
-            const m = document.getElementById('mp-modal');
-            m.style.display = m.style.display === 'block' ? 'none' : 'block';
-        }
-        function setStatus(txt) { document.getElementById('mp-status').innerText = txt; }
-
-        function setupDataChannel(channel) {
-            dc = channel;
-            dc.onopen = () => {
-                setStatus('Соединение установлено!');
-                document.getElementById('mp-btn').style.background = '#4CAF50';
-                document.getElementById('mp-btn').innerText = '🟢 В сети';
-                if (isHost) sendNet({ type: 'world', world: world });
-            };
-            dc.onmessage = (e) => {
-                const data = JSON.parse(e.data);
-                if (data.type === 'world') world = data.world;
-                else if (data.type === 'block') world[data.x][data.y] = data.val;
-                else if (data.type === 'move') friend = { x: data.x, y: data.y };
-            };
-            dc.onclose = () => {
-                setStatus('Друг вышел');
-                document.getElementById('mp-btn').style.background = '#FF9800';
-                document.getElementById('mp-btn').innerText = '👥 Играть вдвоем';
-                friend = null;
-            };
-        }
-
-        function sendNet(obj) {
-            if (dc && dc.readyState === 'open') dc.send(JSON.stringify(obj));
-        }
-
-        async function createHost() {
-            try {
-                isHost = true;
-                setStatus('Генерация ключа...');
-                pc = new RTCPeerConnection(rtcConfig);
-                setupDataChannel(pc.createDataChannel('game'));
-                pc.onicecandidate = (e) => {
-                    if (!e.candidate) {
-                        document.getElementById('out-key').value = btoa(JSON.stringify(pc.localDescription));
-                        setStatus('Ключ готов! Скопируй и отправь другу');
-                    }
-                };
-                const offer = await pc.createOffer();
-                await pc.setLocalDescription(offer);
-            } catch (err) {
-                setStatus('Ошибка: ' + err.message);
-            }
-        }
-
-        async function applyKey() {
-            const raw = document.getElementById('in-key').value.trim();
-            if (!raw) return;
-            try {
-                const desc = JSON.parse(atob(raw));
-                if (desc.type === 'offer') {
-                    isHost = false;
-                    setStatus('Создаем ответный ключ...');
-                    pc = new RTCPeerConnection(rtcConfig);
-                    pc.ondatachannel = (e) => setupDataChannel(e.channel);
-                    pc.onicecandidate = (e) => {
-                        if (!e.candidate) {
-                            document.getElementById('out-key').value = btoa(JSON.stringify(pc.localDescription));
-                            setStatus('Отправь свой ключ обратно хосту!');
-                        }
-                    };
-                    await pc.setRemoteDescription(desc);
-                    const answer = await pc.createAnswer();
-                    await pc.setLocalDescription(answer);
-                } else if (desc.type === 'answer' && pc) {
-                    await pc.setRemoteDescription(desc);
-                    setStatus('Подключаемся...');
+        function buildTerrain() {
+            const w = [];
+            const surfaceMap = [];
+            let surfaceHeight = 12;
+            for (let x = 0; x < WORLD_W; x++) {
+                w[x] = [];
+                surfaceHeight = Math.max(8, Math.min(18, surfaceHeight + Math.floor(Math.random() * 3) - 1));
+                surfaceMap[x] = surfaceHeight;
+                for (let y = 0; y < WORLD_H; y++) {
+                    if (y < surfaceHeight) w[x][y] = 0;
+                    else if (y === surfaceHeight) w[x][y] = 1;
+                    else if (y < surfaceHeight + 4) w[x][y] = 2;
+                    else if (y === WORLD_H - 1) w[x][y] = 4;
+                    else w[x][y] = 3;
                 }
+            }
+            let lastTreeX = 3;
+            for (let x = 4; x < WORLD_W - 4; x++) {
+                if (x - lastTreeX >= 5 && Math.random() < 0.35) {
+                    const gy = surfaceMap[x];
+                    const th = 3 + Math.floor(Math.random() * 2);
+                    for (let h = 1; h <= th; h++) if (gy - h >= 0) w[x][gy - h] = 5;
+                    for (let lx = x - 1; lx <= x + 1; lx++) {
+                        for (let ly = gy - th - 2; ly <= gy - th; ly++) {
+                            if (ly >= 0 && w[lx][ly] === 0) w[lx][ly] = 6;
+                        }
+                    }
+                    lastTreeX = x;
+                }
+            }
+            return w;
+        }
+
+        function loadWorlds() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                return raw ? JSON.parse(raw) : [];
             } catch (e) {
-                setStatus('Неверный ключ!');
+                return [];
             }
         }
 
-        function copyKey() {
-            const el = document.getElementById('out-key');
-            el.select();
-            document.execCommand('copy');
-            setStatus('Ключ скопирован в буфер!');
+        function writeWorlds(list) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+            } catch (e) {}
         }
-		        const player = { x: 2 * BLOCK_SIZE, y: 2 * BLOCK_SIZE, w: BLOCK_SIZE * 0.7, h: BLOCK_SIZE * 1.6, vx: 0, vy: 0, speed: 4, jumpPower: -9.5, grounded: false };
+
+        function showSavedBadge() {
+            const el = document.getElementById('save-toast');
+            el.style.opacity = '1';
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 900);
+        }
+
+        function saveCurrentWorld(showBadge) {
+            if (!currentWorldId) return;
+            const list = loadWorlds();
+            const idx = list.findIndex(item => item.id === currentWorldId);
+            if (idx === -1) return;
+            list[idx].world = world;
+            list[idx].inventory = inventory;
+            list[idx].player = { x: Math.round(player.x), y: Math.round(player.y) };
+            list[idx].version = GAME_VERSION;
+            list[idx].updatedAt = Date.now();
+            writeWorlds(list);
+            if (showBadge) showSavedBadge();
+        }
+
+        function renderWorldsMenu() {
+            const box = document.getElementById('worlds-list');
+            box.innerHTML = '';
+            const list = loadWorlds().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+            if (list.length === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'empty-msg';
+                empty.innerText = 'Пока нет миров — создай первый выше';
+                box.appendChild(empty);
+                return;
+            }
+            list.forEach(item => {
+                const row = document.createElement('div');
+                row.className = 'world-item';
+                const meta = document.createElement('div');
+                meta.className = 'world-meta';
+                const nameEl = document.createElement('div');
+                nameEl.className = 'world-name';
+                nameEl.innerText = item.name;
+                const subEl = document.createElement('div');
+                subEl.className = 'world-sub';
+                subEl.innerText = item.version || GAME_VERSION;
+                meta.appendChild(nameEl);
+                meta.appendChild(subEl);
+                const actions = document.createElement('div');
+                actions.className = 'world-actions';
+                const playBtn = document.createElement('button');
+                playBtn.className = 'm-btn play';
+                playBtn.innerText = 'Играть';
+                playBtn.onclick = () => openWorld(item.id);
+                const delBtn = document.createElement('button');
+                delBtn.className = 'm-btn del';
+                delBtn.innerText = '✕';
+                delBtn.onclick = () => deleteWorld(item.id);
+                actions.appendChild(playBtn);
+                actions.appendChild(delBtn);
+                row.appendChild(meta);
+                row.appendChild(actions);
+                box.appendChild(row);
+            });
+        }
+			        function createNewWorld() {
+            const input = document.getElementById('new-world-name');
+            const list = loadWorlds();
+            const title = input.value.trim() || ('Мир #' + (list.length + 1));
+            const newItem = {
+                id: 'w_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+                name: title,
+                version: GAME_VERSION,
+                world: buildTerrain(),
+                inventory: { 1: 0, 2: 0, 3: 0, 5: 0, 6: 0 },
+                player: { x: 2 * BLOCK_SIZE, y: 2 * BLOCK_SIZE },
+                updatedAt: Date.now()
+            };
+            list.push(newItem);
+            writeWorlds(list);
+            input.value = '';
+            openWorld(newItem.id);
+        }
+
+        function deleteWorld(id) {
+            writeWorlds(loadWorlds().filter(item => item.id !== id));
+            renderWorldsMenu();
+        }
+
+        function openWorld(id) {
+            const item = loadWorlds().find(w => w.id === id);
+            if (!item) return;
+            currentWorldId = item.id;
+            world = item.world;
+            inventory = Object.assign({ 1: 0, 2: 0, 3: 0, 5: 0, 6: 0 }, item.inventory || {});
+            player.x = item.player ? item.player.x : 2 * BLOCK_SIZE;
+            player.y = item.player ? item.player.y : 2 * BLOCK_SIZE;
+            player.vx = 0;
+            player.vy = 0;
+            drops = [];
+            refreshInventoryUI();
+            inGame = true;
+            document.getElementById('main-menu').style.display = 'none';
+            document.getElementById('top-left-bar').style.display = 'flex';
+            document.getElementById('ui-inventory').style.display = 'flex';
+            document.getElementById('game-controls').style.display = 'flex';
+            document.getElementById('hud-version').style.display = 'block';
+        }
+
+        function exitToMenu() {
+            saveCurrentWorld(false);
+            inGame = false;
+            keys.left = false;
+            keys.right = false;
+            keys.jump = false;
+            document.getElementById('main-menu').style.display = 'flex';
+            document.getElementById('top-left-bar').style.display = 'none';
+            document.getElementById('ui-inventory').style.display = 'none';
+            document.getElementById('game-controls').style.display = 'none';
+            document.getElementById('hud-version').style.display = 'none';
+            renderWorldsMenu();
+        }
+
+        const player = { x: 2 * BLOCK_SIZE, y: 2 * BLOCK_SIZE, w: BLOCK_SIZE * 0.7, h: BLOCK_SIZE * 1.6, vx: 0, vy: 0, speed: 4, jumpPower: -9.5, grounded: false };
         const keys = { left: false, right: false, jump: false };
 
         function bindBtn(id, key) {
             const el = document.getElementById(id);
             el.addEventListener('touchstart', (e) => { e.preventDefault(); keys[key] = true; });
             el.addEventListener('touchend', (e) => { e.preventDefault(); keys[key] = false; });
+            el.addEventListener('touchcancel', (e) => { e.preventDefault(); keys[key] = false; });
             el.addEventListener('mousedown', () => keys[key] = true);
             el.addEventListener('mouseup', () => keys[key] = false);
         }
@@ -235,25 +353,25 @@
 
         let camera = { x: 0, y: 0 };
         canvas.addEventListener('pointerdown', (e) => {
+            if (!inGame) return;
             const rect = canvas.getBoundingClientRect();
             const bx = Math.floor((e.clientX - rect.left + camera.x) / BLOCK_SIZE);
             const by = Math.floor((e.clientY - rect.top + camera.y) / BLOCK_SIZE);
-
             if (bx >= 0 && bx < WORLD_W && by >= 0 && by < WORLD_H) {
-                const dist = Math.hypot((bx * BLOCK_SIZE + BLOCK_SIZE/2) - (player.x + player.w/2), (by * BLOCK_SIZE + BLOCK_SIZE/2) - (player.y + player.h/2));
+                const dist = Math.hypot((bx * BLOCK_SIZE + BLOCK_SIZE / 2) - (player.x + player.w / 2), (by * BLOCK_SIZE + BLOCK_SIZE / 2) - (player.y + player.h / 2));
                 if (dist < BLOCK_SIZE * 4.5) {
                     const blockType = world[bx][by];
                     if (blockType > 0 && blockType !== 4) {
                         world[bx][by] = 0;
-                        sendNet({ type: 'block', x: bx, y: by, val: 0 });
                         drops.push({ x: bx * BLOCK_SIZE + BLOCK_SIZE / 4, y: by * BLOCK_SIZE + BLOCK_SIZE / 4, type: blockType, vy: -3 });
+                        saveCurrentWorld(true);
                     } else if (blockType === 0 && inventory[selectedBlock] > 0) {
                         const overlap = player.x < (bx + 1) * BLOCK_SIZE && player.x + player.w > bx * BLOCK_SIZE && player.y < (by + 1) * BLOCK_SIZE && player.y + player.h > by * BLOCK_SIZE;
                         if (!overlap) {
                             world[bx][by] = selectedBlock;
-                            sendNet({ type: 'block', x: bx, y: by, val: selectedBlock });
                             inventory[selectedBlock]--;
                             document.getElementById('cnt-' + selectedBlock).innerText = inventory[selectedBlock];
+                            saveCurrentWorld(true);
                         }
                     }
                 }
@@ -270,55 +388,41 @@
                 }
             }
             return false;
-		}
-		        let lastSent = 0;
+        }
+
+        let lastAutoSave = 0;
         function update() {
-            if (keys.left) player.vx = -player.speed;
-            else if (keys.right) player.vx = player.speed;
-            else player.vx = 0;
-
+            if (!inGame) return;
+            player.vx = keys.left ? -player.speed : (keys.right ? player.speed : 0);
             if (!checkCollision(player.x + player.vx, player.y)) player.x += player.vx;
-
             if (keys.jump && player.grounded) { player.vy = player.jumpPower; player.grounded = false; }
             player.vy = Math.min(12, player.vy + 0.5);
-
-            if (!checkCollision(player.x, player.y + player.vy)) {
-                player.y += player.vy;
-                player.grounded = false;
-            } else {
-                if (player.vy > 0) player.grounded = true;
-                player.vy = 0;
-            }
-
-            if (Date.now() - lastSent > 40) {
-                sendNet({ type: 'move', x: Math.round(player.x), y: Math.round(player.y) });
-                lastSent = Date.now();
-            }
-
+            if (!checkCollision(player.x, player.y + player.vy)) { player.y += player.vy; player.grounded = false; }
+            else { if (player.vy > 0) player.grounded = true; player.vy = 0; }
             for (let i = drops.length - 1; i >= 0; i--) {
-                let d = drops[i];
+                const d = drops[i];
                 d.vy += 0.3;
-                let nextY = d.y + d.vy;
-                let bx = Math.floor((d.x + 8) / BLOCK_SIZE), by = Math.floor((nextY + 16) / BLOCK_SIZE);
+                const nextY = d.y + d.vy;
+                const bx = Math.floor((d.x + 8) / BLOCK_SIZE), by = Math.floor((nextY + 16) / BLOCK_SIZE);
                 if (by < WORLD_H && bx >= 0 && bx < WORLD_W && world[bx][by] === 0) d.y = nextY;
                 else d.vy = 0;
-
-                if (Math.abs(player.x - d.x) < BLOCK_SIZE && Math.abs(player.y + player.h/2 - d.y) < BLOCK_SIZE) {
+                if (Math.abs(player.x - d.x) < BLOCK_SIZE && Math.abs(player.y + player.h / 2 - d.y) < BLOCK_SIZE) {
                     inventory[d.type]++;
                     document.getElementById('cnt-' + d.type).innerText = inventory[d.type];
                     drops.splice(i, 1);
+                    saveCurrentWorld(false);
                 }
             }
-
             camera.x = Math.max(0, Math.min(player.x + player.w / 2 - canvas.width / 2, WORLD_W * BLOCK_SIZE - canvas.width));
             camera.y = Math.max(0, Math.min(player.y + player.h / 2 - canvas.height / 2, WORLD_H * BLOCK_SIZE - canvas.height));
+            if (Date.now() - lastAutoSave > 4000) { saveCurrentWorld(false); lastAutoSave = Date.now(); }
         }
 
         function draw() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
+            if (!inGame) return;
             const startCol = Math.floor(camera.x / BLOCK_SIZE), endCol = startCol + Math.ceil(canvas.width / BLOCK_SIZE) + 1;
             const startRow = Math.floor(camera.y / BLOCK_SIZE), endRow = startRow + Math.ceil(canvas.height / BLOCK_SIZE) + 1;
-
             for (let x = Math.max(0, startCol); x < Math.min(WORLD_W, endCol); x++) {
                 for (let y = Math.max(0, startRow); y < Math.min(WORLD_H, endRow); y++) {
                     const type = world[x][y];
@@ -330,29 +434,20 @@
                     }
                 }
             }
-
-            for (let d of drops) {
+            for (const d of drops) {
                 ctx.fillStyle = COLORS[d.type];
                 ctx.fillRect(d.x - camera.x, d.y - camera.y, 16, 16);
                 ctx.strokeStyle = '#fff';
                 ctx.strokeRect(d.x - camera.x, d.y - camera.y, 16, 16);
             }
-
-            // Друг (синий)
-            if (friend) {
-                ctx.fillStyle = '#1E88E5';
-                ctx.fillRect(friend.x - camera.x, friend.y - camera.y, player.w, player.h);
-                ctx.fillStyle = '#FFCC80';
-                ctx.fillRect(friend.x - camera.x, friend.y - camera.y, player.w, player.h * 0.35);
-            }
-
-            // Игрок (красный)
             ctx.fillStyle = '#E53935';
             ctx.fillRect(player.x - camera.x, player.y - camera.y, player.w, player.h);
             ctx.fillStyle = '#FFCC80';
             ctx.fillRect(player.x - camera.x, player.y - camera.y, player.w, player.h * 0.35);
         }
 
+        window.addEventListener('beforeunload', () => saveCurrentWorld(false));
+        renderWorldsMenu();
         function loop() { update(); draw(); requestAnimationFrame(loop); }
         loop();
     </script>

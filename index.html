@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>БОБРИКРАФТ — Снапшот 2. Версии 1.0</title>
+    <title>БОБРИКРАФТ — Версия 1.0</title>
     <style>
         * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: none; }
         body, html {
@@ -42,51 +42,78 @@
             font-size: 13px; background: #1B1B1B; color: #fff; font-weight: bold;
         }
         .m-btn {
-            padding: 9px 11px; border: 3px solid #000; font-family: monospace;
+            padding: 8px 10px; border: 3px solid #000; font-family: monospace;
             box-shadow: inset 2px 2px 0 rgba(255,255,255,0.35), inset -2px -2px 0 rgba(0,0,0,0.45);
-            font-weight: bold; font-size: 13px; color: #fff; background: #4E8B32;
+            font-weight: bold; font-size: 12px; color: #fff; background: #4E8B32;
+            touch-action: manipulation;
         }
-        .m-btn.del { background: #A83232; padding: 7px 10px; font-size: 12px; }
-        .m-btn.play { background: #3E7B27; padding: 7px 10px; font-size: 12px; }
-        #worlds-list {
-            max-height: 185px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px;
-        }
+        .m-btn.del { background: #A83232; padding: 6px 9px; }
+        .m-btn.play { background: #3E7B27; padding: 6px 9px; }
+        .m-btn:disabled { background: #525252; color: #9E9E9E; }
+        #worlds-list { max-height: 180px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; }
         .world-item {
             display: flex; align-items: center; justify-content: space-between; gap: 6px;
-            background: #262626; border: 2px solid #000;
-            box-shadow: inset 2px 2px 0 #444; padding: 7px 9px;
+            background: #262626; border: 2px solid #000; box-shadow: inset 2px 2px 0 #444; padding: 7px 9px;
         }
         .world-meta { overflow: hidden; }
         .world-name { font-weight: bold; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .world-sub { font-size: 10px; color: #BDBDBD; }
         .world-actions { display: flex; gap: 5px; flex-shrink: 0; }
-        .empty-msg { text-align: center; color: #CCCCCC; font-size: 12px; padding: 12px 0; }
-
-        #top-left-bar {
+        .empty-msg { text-align: center; color: #CCC; font-size: 12px; padding: 12px 0; }
+		        #top-left-bar {
             position: absolute; top: 8px; left: 8px; z-index: 15;
-            display: none; align-items: center; gap: 6px;
+            display: none; flex-direction: column; align-items: flex-start; gap: 5px;
         }
-        #menu-btn {
+        .top-btns { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+        .hud-btn {
             background: #555; color: #fff; border: 3px solid #000; font-family: monospace;
             box-shadow: inset 2px 2px 0 #8A8A8A, inset -2px -2px 0 #2B2B2B;
-            padding: 6px 9px; font-weight: bold; font-size: 12px; touch-action: manipulation;
+            padding: 5px 8px; font-weight: bold; font-size: 11px; touch-action: manipulation;
+        }
+        #status-strip {
+            display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+            background: rgba(20, 20, 20, 0.72); border: 2px solid #000;
+            padding: 3px 6px; font-size: 11px; color: #fff; font-weight: bold;
         }
         #save-toast {
-            background: #3E7B27; color: #fff; border: 2px solid #000; padding: 4px 7px;
-            font-size: 11px; font-weight: bold; opacity: 0; transition: opacity 0.2s;
+            background: #3E7B27; color: #fff; border: 2px solid #000; padding: 3px 6px;
+            font-size: 10px; font-weight: bold; opacity: 0; transition: opacity 0.2s;
         }
         #ui-inventory {
-            position: absolute; top: 8px; right: 8px; display: none; gap: 4px;
+            position: absolute; top: 8px; right: 8px; display: none; gap: 3px;
+            max-width: 58vw; flex-wrap: wrap; justify-content: flex-end;
             background: #3A3A3A; border: 3px solid #000;
             box-shadow: inset 2px 2px 0 #666, inset -2px -2px 0 #1C1C1C;
-            padding: 4px; color: #fff; font-weight: bold; font-size: 12px; z-index: 10;
+            padding: 4px; color: #fff; font-weight: bold; font-size: 11px; z-index: 10;
         }
         .inv-slot {
-            display: flex; align-items: center; gap: 4px; padding: 3px 5px;
+            display: flex; align-items: center; gap: 3px; padding: 2px 4px;
             border: 2px solid #1E1E1E; background: #262626; touch-action: manipulation;
         }
         .inv-slot.active { border-color: #FFF; background: #4A4A4A; }
-        .slot-icon { width: 18px; height: 18px; image-rendering: pixelated; display: block; }
+        .slot-icon { width: 16px; height: 16px; image-rendering: pixelated; display: block; }
+        #craft-modal {
+            display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            z-index: 40; width: 315px; max-width: 92vw; background: #3A3A3A; color: #fff;
+            border: 3px solid #000; box-shadow: inset 3px 3px 0 #6D6D6D, inset -3px -3px 0 #1B1B1B;
+            padding: 12px;
+        }
+        #craft-modal * { touch-action: manipulation; }
+        .craft-head {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 8px; font-weight: bold; font-size: 13px; color: #F4E04D;
+        }
+        #craft-list { display: flex; flex-direction: column; gap: 6px; }
+        .craft-row {
+            display: flex; align-items: center; justify-content: space-between; gap: 6px;
+            background: #242424; border: 2px solid #000; padding: 6px 8px;
+        }
+        .craft-info { display: flex; align-items: center; gap: 7px; font-size: 11px; }
+        .craft-cost { color: #BDBDBD; font-size: 10px; margin-top: 2px; }
+        .gear-line {
+            margin-top: 8px; padding-top: 6px; border-top: 2px solid #222;
+            font-size: 10px; color: #E0E0E0; display: flex; justify-content: space-between; gap: 4px; flex-wrap: wrap;
+        }
         #hud-version {
             position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%);
             font-size: 10px; color: #fff; text-shadow: 2px 2px 0 #000;
@@ -98,8 +125,7 @@
         }
         .btn-group { display: flex; gap: 12px; pointer-events: auto; }
         .btn {
-            width: 62px; height: 62px; background: rgba(70, 70, 70, 0.72);
-            border: 3px solid #000;
+            width: 62px; height: 62px; background: rgba(70, 70, 70, 0.72); border: 3px solid #000;
             box-shadow: inset 3px 3px 0 rgba(255,255,255,0.35), inset -3px -3px 0 rgba(0,0,0,0.45);
             display: flex; align-items: center; justify-content: center;
             font-size: 24px; color: #fff; text-shadow: 2px 2px 0 #000; font-weight: bold;
@@ -121,8 +147,16 @@
     </div>
 
     <div id="top-left-bar">
-        <button id="menu-btn" onclick="exitToMenu()">[МЕНЮ]</button>
-        <div id="save-toast">СОХРАНЕНО</div>
+        <div class="top-btns">
+            <button class="hud-btn" onclick="exitToMenu()">[МЕНЮ]</button>
+            <button class="hud-btn" onclick="openCraft(false)">[КРАФТ]</button>
+            <div id="save-toast">СОХРАНЕНО</div>
+        </div>
+        <div id="status-strip">
+            <span id="hp-text">HP 10/10</span>
+            <span id="arm-text">БРОНЯ 0</span>
+            <span id="time-text">ДЕНЬ</span>
+        </div>
     </div>
 
     <div id="ui-inventory">
@@ -131,6 +165,22 @@
         <div class="inv-slot" id="slot-3" onclick="selectSlot(3)"><img class="slot-icon" id="ico-3"><span id="cnt-3">0</span></div>
         <div class="inv-slot" id="slot-5" onclick="selectSlot(5)"><img class="slot-icon" id="ico-5"><span id="cnt-5">0</span></div>
         <div class="inv-slot" id="slot-6" onclick="selectSlot(6)"><img class="slot-icon" id="ico-6"><span id="cnt-6">0</span></div>
+        <div class="inv-slot" id="slot-7" onclick="selectSlot(7)"><img class="slot-icon" id="ico-7"><span id="cnt-7">0</span></div>
+        <div class="inv-slot" id="slot-8" onclick="selectSlot(8)"><img class="slot-icon" id="ico-8"><span id="cnt-8">0</span></div>
+        <div class="inv-slot" id="slot-9" onclick="selectSlot(9)"><img class="slot-icon" id="ico-9"><span id="cnt-9">0</span></div>
+    </div>
+
+    <div id="craft-modal">
+        <div class="craft-head">
+            <span id="craft-title">НАЧАЛЬНЫЙ КРАФТ</span>
+            <button class="m-btn del" onclick="closeCraft()">X</button>
+        </div>
+        <div id="craft-list"></div>
+        <div class="gear-line">
+            <span id="gear-sword">Меч: нет</span>
+            <span id="gear-pick">Кирка: нет</span>
+            <span id="gear-armor">Броня: нет</span>
+        </div>
     </div>
 
     <canvas id="gameCanvas"></canvas>
@@ -144,9 +194,10 @@
         <div class="btn-group">
             <div class="btn" id="btn-jump">▲</div>
         </div>
-	</div>
-	    <script>
-        const GAME_VERSION = 'Снапшот 2. Версии 1.0';
+    </div>
+
+    <script>
+        const GAME_VERSION = 'Версия 1.0';
         const STORAGE_KEY = 'bobrikraft_worlds_v1';
         document.getElementById('menu-version').innerText = GAME_VERSION;
         document.getElementById('hud-version').innerText = 'БОБРИКРАФТ • ' + GAME_VERSION;
@@ -162,6 +213,9 @@
         resize();
 
         const WORLD_W = 100, WORLD_H = 30, TEX = 16, SCALE = 3, BLOCK_SIZE = TEX * SCALE;
+        const SLOT_IDS =;
+        const PLACEABLE =;
+
         function pxHash(x, y, s) {
             const n = Math.sin(x * 127.1 + y * 311.7 + s * 74.7) * 43758.5453;
             return n - Math.floor(n);
@@ -172,14 +226,13 @@
             const g = c.getContext('2d');
             for (let y = 0; y < TEX; y++) {
                 for (let x = 0; x < TEX; x++) {
-                    g.fillStyle = paintFn(x, y, pxHash(x, y, 1), pxHash(x, y, 2));
-                    g.fillRect(x, y, 1, 1);
+                    const col = paintFn(x, y, pxHash(x, y, 1), pxHash(x, y, 2));
+                    if (col) { g.fillStyle = col; g.fillRect(x, y, 1, 1); }
                 }
             }
             return c;
         }
-
-        const TILES = {
+		        const TILES = {
             1: makeTile((x, y, r) => {
                 const lip = 3 + ((x * 3 + (x % 2)) % 3);
                 if (y < lip) return r < 0.28 ? '#3E7B27' : (r < 0.72 ? '#589C35' : '#73B847');
@@ -189,19 +242,52 @@
             2: makeTile((x, y, r, q) => q > 0.9 ? '#6D6D6D' : (r < 0.3 ? '#5B3C24' : (r < 0.72 ? '#795234' : '#8E6340'))),
             3: makeTile((x, y, r) => (y % 4 === 0 && r < 0.55) ? '#636363' : (r < 0.28 ? '#6E6E6E' : (r < 0.74 ? '#858585' : '#9B9B9B'))),
             4: makeTile((x, y, r) => r < 0.32 ? '#141414' : (r < 0.68 ? '#2E2E2E' : '#4A4A4A')),
-            5: makeTile((x, y, r) => {
-                if (x === 0 || x === 15) return '#3A2616';
-                return (x % 3 === 0 && r < 0.65) ? '#4A311D' : (r < 0.45 ? '#5E4026' : '#735032');
+            5: makeTile((x, y, r) => (x === 0 || x === 15) ? '#3A2616' : ((x % 3 === 0 && r < 0.65) ? '#4A311D' : (r < 0.45 ? '#5E4026' : '#735032'))),
+            6: makeTile((x, y, r) => r < 0.2 ? '#1D4D1A' : (r < 0.55 ? '#2E6F24' : (r < 0.85 ? '#438E32' : '#57A640'))),
+            7: makeTile((x, y, r) => {
+                if (y % 4 === 0 || (x === 7 && y % 8 < 4) || (x === 15 && y % 8 >= 4)) return '#6E4F28';
+                return r < 0.35 ? '#9E7642' : (r < 0.75 ? '#B68A4E' : '#C99E61');
             }),
-            6: makeTile((x, y, r) => r < 0.2 ? '#1D4D1A' : (r < 0.55 ? '#2E6F24' : (r < 0.85 ? '#438E32' : '#57A640')))
+            8: makeTile((x, y, r) => {
+                if (y < 3) return (x === 0 || y === 0 || x === 15) ? '#4F341A' : (((x + y) % 3 === 0) ? '#7D542B' : '#A97A46');
+                if (x === 0 || x === 15 || y === 15) return '#3B2413';
+                if (y >= 6 && y <= 11 && ((x >= 3 && x <= 5) || (x >= 10 && x <= 12))) return '#B8C2CC';
+                return r < 0.4 ? '#694426' : '#855832';
+            }),
+            9: makeTile((x, y, r) => {
+                if (x < 3 || x > 12 || y < 3 || y > 12) return null;
+                if (x === 3 || x === 12 || y === 3 || y === 12) return '#4A2B16';
+                return r < 0.45 ? '#7A4926' : '#9C6236';
+            }),
+            sword: makeTile((x, y) => {
+                if (x + y >= 14 && x + y <= 16 && x >= 6 && y <= 9) return (x + y === 15) ? '#C69C5E' : '#8C6736';
+                if (x >= 3 && x <= 7 && y >= 8 && y <= 12 && Math.abs((x - 5) - (y - 10)) <= 1) return '#4D3219';
+                if ((x === 3 && y === 12) || (x === 2 && y === 13)) return '#6E4826';
+                return null;
+            }),
+            pickaxe: makeTile((x, y) => {
+                if (y >= 2 && y <= 4 && x >= 4 && x <= 13) return y === 3 ? '#7D542E' : '#4E331A';
+                if ((x === 12 || x === 13) && y >= 5 && y <= 8) return '#5E3D20';
+                if (x >= 2 && x <= 10 && Math.abs((x - 2) - (13 - y)) <= 1 && y >= 4 && y <= 13) return '#6B4726';
+                return null;
+            }),
+            armor: makeTile((x, y, r) => {
+                if (y < 2 || y > 13 || x < 2 || x > 13) return null;
+                if (y < 5 && x >= 6 && x <= 9) return null;
+                if (y >= 6 && (x < 4 || x > 11)) return null;
+                if (x === 2 || x === 13 || y === 2 || y === 13) return '#4A2B16';
+                return r < 0.45 ? '#7C4B27' : '#9E6438';
+            })
         };
-        [1, 2, 3, 5, 6].forEach(id => {
-            document.getElementById('ico-' + id).src = TILES[id].toDataURL();
-        });
+        SLOT_IDS.forEach(id => { document.getElementById('ico-' + id).src = TILES[id].toDataURL(); });
 
         let world = Array.from({ length: WORLD_W }, () => Array(WORLD_H).fill(0));
-        let drops = [], inventory = { 1: 0, 2: 0, 3: 0, 5: 0, 6: 0 };
-        let selectedBlock = 1, currentWorldId = null, inGame = false, toastTimer = null, facing = 1;
+        let drops = [], zombies = [];
+        let inventory = { 1: 0, 2: 0, 3: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0 };
+        let hasSword = false, hasPickaxe = false, hasArmor = false, hp = 10, maxHp = 10;
+        let selectedBlock = 1, currentWorldId = null, inGame = false, toastTimer = null;
+        let facing = 1, swingTimer = 0, hurtTimer = 0, dayTick = 0, craftAtTable = false;
+        const DAY_LENGTH = 10800;
 
         function selectSlot(type) {
             selectedBlock = type;
@@ -209,9 +295,11 @@
             document.getElementById('slot-' + type).classList.add('active');
         }
         function refreshInventoryUI() {
-            [1, 2, 3, 5, 6].forEach(t => { document.getElementById('cnt-' + t).innerText = inventory[t] || 0; });
-        }
-        function buildTerrain() {
+            SLOT_IDS.forEach(t => { document.getElementById('cnt-' + t).innerText = inventory[t] || 0; });
+            document.getElementById('hp-text').innerText = 'HP ' + hp + '/' + maxHp;
+            document.getElementById('arm-text').innerText = hasArmor ? 'БРОНЯ КОЖА' : 'БРОНЯ 0';
+						 }
+		        function buildTerrain() {
             const w = [], surfaceMap = [];
             let surfaceHeight = 12;
             for (let x = 0; x < WORLD_W; x++) {
@@ -248,26 +336,108 @@
         function writeWorlds(list) {
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch (e) {}
         }
-        function showSavedBadge() {
+        function showSavedBadge(text) {
             const el = document.getElementById('save-toast');
+            el.innerText = text || 'СОХРАНЕНО';
             el.style.opacity = '1';
             clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 900);
+            toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 950);
         }
-        function saveCurrentWorld(showBadge) {
+        function saveCurrentWorld(showBadge, badgeText) {
             if (!currentWorldId) return;
             const list = loadWorlds();
             const idx = list.findIndex(item => item.id === currentWorldId);
             if (idx === -1) return;
             list[idx].world = world;
             list[idx].inventory = inventory;
+            list[idx].gear = { sword: hasSword, pickaxe: hasPickaxe, armor: hasArmor };
+            list[idx].hp = hp;
+            list[idx].dayTick = dayTick;
             list[idx].player = { x: Math.round(player.x), y: Math.round(player.y) };
             list[idx].version = GAME_VERSION;
             list[idx].updatedAt = Date.now();
             writeWorlds(list);
-            if (showBadge) showSavedBadge();
+            if (showBadge) showSavedBadge(badgeText);
         }
-        function renderWorldsMenu() {
+
+        const RECIPES = [
+            {
+                id: 'planks', title: 'Доски x4', costText: '1 Бревно', icon: TILES[7], table: false,
+                can: () => inventory[5] >= 1,
+                run: () => { inventory[5] -= 1; inventory[7] += 4; selectSlot(7); }
+            },
+            {
+                id: 'bench', title: 'Верстак x1', costText: '4 Доски', icon: TILES[8], table: false,
+                can: () => inventory[7] >= 4,
+                run: () => { inventory[7] -= 4; inventory[8] += 1; selectSlot(8); }
+            },
+            {
+                id: 'pickaxe', title: 'Деревянная кирка', costText: '3 Бревна', icon: TILES.pickaxe, table: true,
+                can: () => !hasPickaxe && inventory[5] >= 3,
+                done: () => hasPickaxe,
+                run: () => { inventory[5] -= 3; hasPickaxe = true; }
+            },
+            {
+                id: 'sword', title: 'Деревянный меч', costText: '3 Доски', icon: TILES.sword, table: true,
+                can: () => !hasSword && inventory[7] >= 3,
+                done: () => hasSword,
+                run: () => { inventory[7] -= 3; hasSword = true; }
+            },
+            {
+                id: 'armor', title: 'Кожаная броня целиком', costText: '9 Кожи (с зомби)', icon: TILES.armor, table: true,
+                can: () => !hasArmor && inventory[9] >= 9,
+                done: () => hasArmor,
+                run: () => { inventory[9] -= 9; hasArmor = true; }
+            }
+        ];
+
+        function openCraft(atTable) {
+            craftAtTable = !!atTable;
+            document.getElementById('craft-title').innerText = craftAtTable ? 'ВЕРСТАК' : 'НАЧАЛЬНЫЙ КРАФТ';
+            renderCraftList();
+            document.getElementById('craft-modal').style.display = 'block';
+        }
+        function closeCraft() { document.getElementById('craft-modal').style.display = 'none'; }
+        function renderCraftList() {
+            const box = document.getElementById('craft-list');
+            box.innerHTML = '';
+            RECIPES.filter(r => !r.table || craftAtTable).forEach(r => {
+                const row = document.createElement('div');
+                row.className = 'craft-row';
+                const info = document.createElement('div');
+                info.className = 'craft-info';
+                const img = document.createElement('img');
+                img.className = 'slot-icon';
+                img.src = r.icon.toDataURL();
+                const txt = document.createElement('div');
+                const title = document.createElement('div');
+                title.style.fontWeight = 'bold';
+                title.innerText = r.title;
+                const cost = document.createElement('div');
+                cost.className = 'craft-cost';
+                cost.innerText = r.costText;
+                txt.appendChild(title); txt.appendChild(cost);
+                info.appendChild(img); info.appendChild(txt);
+                const btn = document.createElement('button');
+                btn.className = 'm-btn';
+                const already = r.done && r.done();
+                btn.innerText = already ? 'ЕСТЬ' : 'КРАФТ';
+                btn.disabled = already || !r.can();
+                btn.onclick = () => {
+                    if (!r.can()) return;
+                    r.run();
+                    refreshInventoryUI();
+                    renderCraftList();
+                    saveCurrentWorld(true, 'СКРАФЧЕНО');
+                };
+                row.appendChild(info); row.appendChild(btn);
+                box.appendChild(row);
+            });
+            document.getElementById('gear-sword').innerText = hasSword ? 'Меч: дерево' : 'Меч: нет';
+            document.getElementById('gear-pick').innerText = hasPickaxe ? 'Кирка: брёвна' : 'Кирка: нет';
+            document.getElementById('gear-armor').innerText = hasArmor ? 'Броня: кожа (9)' : 'Броня: нет';
+		}
+		        function renderWorldsMenu() {
             const box = document.getElementById('worlds-list');
             box.innerHTML = '';
             const list = loadWorlds().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
@@ -289,8 +459,7 @@
                 const subEl = document.createElement('div');
                 subEl.className = 'world-sub';
                 subEl.innerText = item.version || GAME_VERSION;
-                meta.appendChild(nameEl);
-                meta.appendChild(subEl);
+                meta.appendChild(nameEl); meta.appendChild(subEl);
                 const actions = document.createElement('div');
                 actions.className = 'world-actions';
                 const playBtn = document.createElement('button');
@@ -300,22 +469,21 @@
                 const delBtn = document.createElement('button');
                 delBtn.className = 'm-btn del';
                 delBtn.innerText = 'X';
-                delBtn.onclick = () => deleteWorld(item.id);
-                actions.appendChild(playBtn);
-                actions.appendChild(delBtn);
-                row.appendChild(meta);
-                row.appendChild(actions);
+                delBtn.onclick = () => { writeWorlds(loadWorlds().filter(w => w.id !== item.id)); renderWorldsMenu(); };
+                actions.appendChild(playBtn); actions.appendChild(delBtn);
+                row.appendChild(meta); row.appendChild(actions);
                 box.appendChild(row);
             });
         }
-			        function createNewWorld() {
+        function createNewWorld() {
             const input = document.getElementById('new-world-name');
             const list = loadWorlds();
             const title = input.value.trim() || ('Мир #' + (list.length + 1));
             const newItem = {
                 id: 'w_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
                 name: title, version: GAME_VERSION, world: buildTerrain(),
-                inventory: { 1: 0, 2: 0, 3: 0, 5: 0, 6: 0 },
+                inventory: { 1: 0, 2: 0, 3: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0 },
+                gear: { sword: false, pickaxe: false, armor: false }, hp: 10, dayTick: 600,
                 player: { x: 2 * BLOCK_SIZE, y: 2 * BLOCK_SIZE }, updatedAt: Date.now()
             };
             list.push(newItem);
@@ -323,20 +491,22 @@
             input.value = '';
             openWorld(newItem.id);
         }
-        function deleteWorld(id) {
-            writeWorlds(loadWorlds().filter(item => item.id !== id));
-            renderWorldsMenu();
-        }
         function openWorld(id) {
             const item = loadWorlds().find(w => w.id === id);
             if (!item) return;
             currentWorldId = item.id;
             world = item.world;
-            inventory = Object.assign({ 1: 0, 2: 0, 3: 0, 5: 0, 6: 0 }, item.inventory || {});
+            inventory = Object.assign({ 1: 0, 2: 0, 3: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0 }, item.inventory || {});
+            hasSword = !!(item.gear && item.gear.sword);
+            hasPickaxe = !!(item.gear && item.gear.pickaxe);
+            hasArmor = !!(item.gear && item.gear.armor);
+            hp = typeof item.hp === 'number' ? Math.max(1, item.hp) : 10;
+            dayTick = typeof item.dayTick === 'number' ? item.dayTick : 600;
             player.x = item.player ? item.player.x : 2 * BLOCK_SIZE;
             player.y = item.player ? item.player.y : 2 * BLOCK_SIZE;
-            player.vx = 0; player.vy = 0; drops = [];
+            player.vx = 0; player.vy = 0; drops = []; zombies = [];
             refreshInventoryUI();
+            closeCraft();
             inGame = true;
             document.getElementById('main-menu').style.display = 'none';
             document.getElementById('top-left-bar').style.display = 'flex';
@@ -346,6 +516,7 @@
         }
         function exitToMenu() {
             saveCurrentWorld(false);
+            closeCraft();
             inGame = false; keys.left = false; keys.right = false; keys.jump = false;
             document.getElementById('main-menu').style.display = 'flex';
             document.getElementById('top-left-bar').style.display = 'none';
@@ -373,17 +544,39 @@
         canvas.addEventListener('pointerdown', (e) => {
             if (!inGame) return;
             const rect = canvas.getBoundingClientRect();
-            const bx = Math.floor((e.clientX - rect.left + camera.x) / BLOCK_SIZE);
-            const by = Math.floor((e.clientY - rect.top + camera.y) / BLOCK_SIZE);
+            const wx = e.clientX - rect.left + camera.x;
+            const wy = e.clientY - rect.top + camera.y;
+            for (let i = zombies.length - 1; i >= 0; i--) {
+                const z = zombies[i];
+                if (wx >= z.x - 14 && wx <= z.x + z.w + 14 && wy >= z.y - 12 && wy <= z.y + z.h + 12) {
+                    const d = Math.hypot((z.x + z.w / 2) - (player.x + player.w / 2), (z.y + z.h / 2) - (player.y + player.h / 2));
+                    if (d < BLOCK_SIZE * 3.8) {
+                        swingTimer = 10;
+                        z.hp -= hasSword ? 5 : 2;
+                        z.vx = (z.x >= player.x ? 1 : -1) * 5;
+                        z.vy = -5.5;
+                        if (z.hp <= 0) {
+                            const count = 1 + (Math.random() < 0.65 ? 1 : 0);
+                            for (let k = 0; k < count; k++) drops.push({ x: z.x + k * 8, y: z.y + 16, type: 9, vy: -3.5 - k });
+                            zombies.splice(i, 1);
+                        }
+                        return;
+                    }
+                }
+            }
+            const bx = Math.floor(wx / BLOCK_SIZE), by = Math.floor(wy / BLOCK_SIZE);
+            const reach = hasPickaxe ? 6 : 4.5;
             if (bx >= 0 && bx < WORLD_W && by >= 0 && by < WORLD_H) {
                 const dist = Math.hypot((bx * BLOCK_SIZE + BLOCK_SIZE / 2) - (player.x + player.w / 2), (by * BLOCK_SIZE + BLOCK_SIZE / 2) - (player.y + player.h / 2));
-                if (dist < BLOCK_SIZE * 4.5) {
+                if (dist < BLOCK_SIZE * reach) {
                     const blockType = world[bx][by];
+                    if (blockType === 8 && selectedBlock !== 8) { openCraft(true); return; }
                     if (blockType > 0 && blockType !== 4) {
                         world[bx][by] = 0;
+                        swingTimer = 8;
                         drops.push({ x: bx * BLOCK_SIZE + 12, y: by * BLOCK_SIZE + 12, type: blockType, vy: -3.5 });
                         saveCurrentWorld(true);
-                    } else if (blockType === 0 && inventory[selectedBlock] > 0) {
+                    } else if (blockType === 0 && PLACEABLE.includes(selectedBlock) && inventory[selectedBlock] > 0) {
                         const overlap = player.x < (bx + 1) * BLOCK_SIZE && player.x + player.w > bx * BLOCK_SIZE && player.y < (by + 1) * BLOCK_SIZE && player.y + player.h > by * BLOCK_SIZE;
                         if (!overlap) {
                             world[bx][by] = selectedBlock;
@@ -395,9 +588,9 @@
                 }
             }
         });
-			        function checkCollision(nx, ny) {
-            const left = Math.floor(nx / BLOCK_SIZE), right = Math.floor((nx + player.w - 0.1) / BLOCK_SIZE);
-            const top = Math.floor(ny / BLOCK_SIZE), bottom = Math.floor((ny + player.h - 0.1) / BLOCK_SIZE);
+		        function rectHitsWorld(nx, ny, nw, nh) {
+            const left = Math.floor(nx / BLOCK_SIZE), right = Math.floor((nx + nw - 0.1) / BLOCK_SIZE);
+            const top = Math.floor(ny / BLOCK_SIZE), bottom = Math.floor((ny + nh - 0.1) / BLOCK_SIZE);
             for (let x = left; x <= right; x++) {
                 for (let y = top; y <= bottom; y++) {
                     if (x < 0 || x >= WORLD_W || y >= WORLD_H) return true;
@@ -406,20 +599,61 @@
             }
             return false;
         }
+        function isNightNow() {
+            const p = dayTick / DAY_LENGTH;
+            return p >= 0.52 && p <= 0.94;
+        }
+        function spawnZombie() {
+            const side = Math.random() < 0.5 ? -1 : 1;
+            const col = Math.floor(player.x / BLOCK_SIZE) + side * (7 + Math.floor(Math.random() * 5));
+            if (col < 2 || col >= WORLD_W - 2) return;
+            for (let y = 1; y < WORLD_H - 2; y++) {
+                if (world[col][y] === 0 && world[col][y + 1] === 0 && world[col][y + 2] > 0) {
+                    zombies.push({ x: col * BLOCK_SIZE + 10, y: (y + 2) * BLOCK_SIZE - 72, w: 24, h: 72, vx: 0, vy: 0, hp: 10, dir: -side, burn: 0 });
+                    return;
+                }
+            }
+        }
 
-        let lastAutoSave = 0, walkTick = 0;
+        let lastAutoSave = 0, walkTick = 0, spawnTimer = 0;
         function update() {
             if (!inGame) return;
+            dayTick = (dayTick + 1) % DAY_LENGTH;
+            const night = isNightNow();
+            document.getElementById('time-text').innerText = night ? 'НОЧЬ' : 'ДЕНЬ';
+            if (swingTimer > 0) swingTimer--;
+            if (hurtTimer > 0) hurtTimer--;
+
             player.vx = keys.left ? -player.speed : (keys.right ? player.speed : 0);
             if (player.vx < 0) facing = -1;
             else if (player.vx > 0) facing = 1;
-            if (player.vx !== 0 && player.grounded) walkTick += 0.25;
-            else walkTick = 0;
-            if (!checkCollision(player.x + player.vx, player.y)) player.x += player.vx;
+            walkTick = (player.vx !== 0 && player.grounded) ? walkTick + 0.25 : 0;
+            if (!rectHitsWorld(player.x + player.vx, player.y, player.w, player.h)) player.x += player.vx;
             if (keys.jump && player.grounded) { player.vy = player.jumpPower; player.grounded = false; }
             player.vy = Math.min(13, player.vy + 0.55);
-            if (!checkCollision(player.x, player.y + player.vy)) { player.y += player.vy; player.grounded = false; }
+            if (!rectHitsWorld(player.x, player.y + player.vy, player.w, player.h)) { player.y += player.vy; player.grounded = false; }
             else { if (player.vy > 0) player.grounded = true; player.vy = 0; }
+
+            if (night && zombies.length < 4 && ++spawnTimer > 190) { spawnTimer = 0; spawnZombie(); }
+            for (let i = zombies.length - 1; i >= 0; i--) {
+                const z = zombies[i];
+                z.dir = player.x >= z.x ? 1 : -1;
+                const step = z.dir * 1.45 + z.vx;
+                z.vx *= 0.8;
+                if (!rectHitsWorld(z.x + step, z.y, z.w, z.h)) z.x += step;
+                else if (!rectHitsWorld(z.x + step, z.y - BLOCK_SIZE, z.w, z.h) && z.vy === 0) z.vy = -9.5;
+                z.vy = Math.min(13, z.vy + 0.55);
+                if (!rectHitsWorld(z.x, z.y + z.vy, z.w, z.h)) z.y += z.vy;
+                else z.vy = 0;
+                if (!night && ++z.burn > 35) { z.burn = 0; z.hp -= 2; if (z.hp <= 0) { zombies.splice(i, 1); continue; } }
+                if (hurtTimer === 0 && Math.abs(player.x - z.x) < 22 && Math.abs(player.y - z.y) < 58) {
+                    hp -= hasArmor ? 1 : 2;
+                    hurtTimer = 45;
+                    if (hp <= 0) { hp = maxHp; player.x = 2 * BLOCK_SIZE; player.y = 2 * BLOCK_SIZE; player.vy = 0; showSavedBadge('ВОЗРОЖДЕНИЕ'); }
+                    refreshInventoryUI();
+                }
+            }
+
             for (let i = drops.length - 1; i >= 0; i--) {
                 const d = drops[i];
                 d.vy += 0.35;
@@ -428,8 +662,8 @@
                 if (by < WORLD_H && bx >= 0 && bx < WORLD_W && world[bx][by] === 0) d.y = nextY;
                 else d.vy = 0;
                 if (Math.abs(player.x - d.x) < BLOCK_SIZE && Math.abs(player.y + player.h / 2 - d.y) < BLOCK_SIZE) {
-                    inventory[d.type]++;
-                    document.getElementById('cnt-' + d.type).innerText = inventory[d.type];
+                    inventory[d.type] = (inventory[d.type] || 0) + 1;
+                    refreshInventoryUI();
                     drops.splice(i, 1);
                     saveCurrentWorld(false);
                 }
@@ -437,37 +671,63 @@
             camera.x = Math.round(Math.max(0, Math.min(player.x + player.w / 2 - canvas.width / 2, WORLD_W * BLOCK_SIZE - canvas.width)));
             camera.y = Math.round(Math.max(0, Math.min(player.y + player.h / 2 - canvas.height / 2, WORLD_H * BLOCK_SIZE - canvas.height)));
             if (Date.now() - lastAutoSave > 4000) { saveCurrentWorld(false); lastAutoSave = Date.now(); }
-        }
-
-        function drawPlayer(px, py) {
+		}
+		        function drawPlayer(px, py) {
             const p = 3, swing = Math.round(Math.sin(walkTick)) * 2;
-            ctx.fillStyle = '#3B5284';
+            ctx.fillStyle = hasArmor ? '#6E4526' : '#3B5284';
             ctx.fillRect(px, py + 16 * p + swing * p, 4 * p, 8 * p - swing * p);
-            ctx.fillStyle = '#2B3E66';
+            ctx.fillStyle = hasArmor ? '#54331B' : '#2B3E66';
             ctx.fillRect(px + 4 * p, py + 16 * p - swing * p, 4 * p, 8 * p + swing * p);
-            ctx.fillStyle = '#249F9C';
+            ctx.fillStyle = hasArmor ? '#8E5B34' : '#249F9C';
             ctx.fillRect(px, py + 8 * p, 8 * p, 8 * p);
-            ctx.fillStyle = '#1B7B78';
+            ctx.fillStyle = hasArmor ? '#5E3A1E' : '#1B7B78';
             ctx.fillRect(px + 2 * p, py + 9 * p + swing * p, 4 * p, 6 * p);
-            ctx.fillStyle = '#C68B59';
+            ctx.fillStyle = hurtTimer > 35 ? '#E05252' : '#C68B59';
             ctx.fillRect(px, py, 8 * p, 8 * p);
-            ctx.fillStyle = '#4B311E';
+            ctx.fillStyle = hasArmor ? '#7A4C28' : '#4B311E';
             ctx.fillRect(px, py, 8 * p, 2 * p);
             const eyeX = facing > 0 ? px + 5 * p : px + p;
             ctx.fillStyle = '#FFFFFF';
             ctx.fillRect(eyeX, py + 4 * p, 2 * p, p);
             ctx.fillStyle = '#2D3182';
             ctx.fillRect(eyeX + (facing > 0 ? p : 0), py + 4 * p, p, p);
+            const handItem = hasSword ? TILES.sword : (hasPickaxe ? TILES.pickaxe : null);
+            if (handItem) {
+                const sx = facing > 0 ? px + 18 : px - 24;
+                const sy = py + 24 - (swingTimer > 0 ? 12 : 0);
+                ctx.save();
+                if (facing < 0) { ctx.translate(sx + 30, sy); ctx.scale(-1, 1); ctx.drawImage(handItem, 0, 0, 30, 30); }
+                else ctx.drawImage(handItem, sx, sy, 30, 30);
+                ctx.restore();
+            }
         }
-
+        function drawZombie(zx, zy, dir, burning) {
+            const p = 3;
+            ctx.fillStyle = '#38466B'; ctx.fillRect(zx, zy + 16 * p, 8 * p, 8 * p);
+            ctx.fillStyle = '#267876'; ctx.fillRect(zx, zy + 8 * p, 8 * p, 8 * p);
+            ctx.fillStyle = '#558B3E'; ctx.fillRect(zx, zy, 8 * p, 8 * p);
+            ctx.fillRect(dir > 0 ? zx + 6 * p : zx - 4 * p, zy + 9 * p, 6 * p, 2 * p);
+            ctx.fillStyle = '#182912';
+            ctx.fillRect(dir > 0 ? zx + 5 * p : zx + p, zy + 4 * p, 2 * p, p);
+            if (burning) { ctx.fillStyle = '#FF8F00'; ctx.fillRect(zx + 3, zy - 9, 18, 9); }
+        }
         function draw() {
             ctx.imageSmoothingEnabled = false;
-            ctx.fillStyle = '#73B9F5';
+            const phase = dayTick / DAY_LENGTH, night = isNightNow();
+            const dusk = (phase > 0.45 && phase < 0.54) || (phase > 0.91 && phase < 0.99);
+            ctx.fillStyle = night ? '#111A2E' : (dusk ? '#C97B53' : '#73B9F5');
             ctx.fillRect(0, 0, canvas.width, canvas.height);
             if (!inGame) return;
-            ctx.fillStyle = '#F7E97E';
-            ctx.fillRect(canvas.width - 96, 56, 42, 42);
-            ctx.fillStyle = '#FFFFFF';
+            if (night) {
+                ctx.fillStyle = '#FFF9C4';
+                for (let i = 0; i < 24; i++) ctx.fillRect((i * 173) % canvas.width, 18 + (i * 59) % 180, 3, 3);
+                ctx.fillStyle = '#DDE5F0';
+                ctx.fillRect(canvas.width - 96, 56, 36, 36);
+            } else {
+                ctx.fillStyle = '#F7E97E';
+                ctx.fillRect(canvas.width - 96, 56, 42, 42);
+            }
+            ctx.fillStyle = night ? 'rgba(200,210,230,0.18)' : '#FFFFFF';
             for (let i = 0; i < 6; i++) {
                 const cx = Math.floor((i * 290 - camera.x * 0.25) % (canvas.width + 200));
                 const cy = 62 + (i % 3) * 34;
@@ -495,7 +755,9 @@
                 ctx.fillRect(Math.round(d.x - camera.x) - 3, Math.round(d.y - camera.y) + bob - 3, 27, 27);
                 ctx.drawImage(TILES[d.type], Math.round(d.x - camera.x), Math.round(d.y - camera.y) + bob, 21, 21);
             }
+            for (const z of zombies) drawZombie(Math.round(z.x - camera.x), Math.round(z.y - camera.y), z.dir, !night);
             drawPlayer(Math.round(player.x - camera.x), Math.round(player.y - camera.y));
+            if (night) { ctx.fillStyle = 'rgba(5, 10, 26, 0.34)'; ctx.fillRect(0, 0, canvas.width, canvas.height); }
         }
 
         window.addEventListener('beforeunload', () => saveCurrentWorld(false));

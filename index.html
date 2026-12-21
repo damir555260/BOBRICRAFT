@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>БОБРИКРАФТ — Версия 1.0</title>
+<title>БОБРИКРАФТ — СНАПШОТ 3</title>
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none;touch-action:none}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#73B9F5;font-family:monospace;image-rendering:pixelated}
 canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 #menu{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;color:#fff;background:repeating-linear-gradient(0deg,rgba(0,0,0,.09) 0 4px,transparent 4px 8px),linear-gradient(#5B9BD5 0 34%,#4E8B32 34% 40%,#6D4C33 40% 62%,#505050 62%)}
-#menu *,#craft *{touch-action:manipulation;user-select:text;-webkit-user-select:text}
+#menu *{touch-action:manipulation;user-select:text;-webkit-user-select:text}
 .title{margin:0;font-size:32px;font-weight:900;letter-spacing:3px;color:#F4E04D;text-shadow:4px 4px 0 #1F1F1F}
 .ver{margin:8px 0 14px;padding:4px 10px;background:#2B2B2B;border:2px solid #000;font-size:12px}
 .card{width:100%;max-width:340px;background:#3A3A3A;border:3px solid #000;box-shadow:inset 3px 3px 0 #666,inset -3px -3px 0 #1E1E1E;padding:12px;display:flex;flex-direction:column;gap:10px}
@@ -17,18 +17,16 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 .row input{flex:1;min-width:0;padding:9px;border:3px solid #000;background:#1B1B1B;color:#fff;font-family:monospace;font-weight:bold}
 .btn{padding:8px 10px;border:3px solid #000;background:#4E8B32;color:#fff;font-family:monospace;font-weight:bold;font-size:12px;touch-action:manipulation}
 .btn.red{background:#A83232;padding:6px 9px}
-.btn:disabled{background:#525252;color:#9E9E9E}
-#wlist,#clist{display:flex;flex-direction:column;gap:6px;max-height:185px;overflow-y:auto}
+#wlist{display:flex;flex-direction:column;gap:6px;max-height:185px;overflow-y:auto}
 .item{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#262626;border:2px solid #000;padding:6px 8px;font-size:12px}
 .sub{font-size:10px;color:#BDBDBD}
 #hudL{position:fixed;top:8px;left:8px;z-index:15;display:none;flex-direction:column;gap:5px;align-items:flex-start}
 #stat{background:rgba(20,20,20,.75);border:2px solid #000;padding:3px 6px;color:#fff;font-size:11px;font-weight:bold}
 #toast{background:#3E7B27;border:2px solid #000;padding:2px 6px;color:#fff;font-size:10px;opacity:0;transition:opacity .2s}
-#inv{position:fixed;top:8px;right:8px;z-index:15;display:none;gap:3px;flex-wrap:wrap;justify-content:flex-end;max-width:58vw;background:#3A3A3A;border:3px solid #000;padding:4px;color:#fff;font-size:11px;font-weight:bold}
-.slot{display:flex;align-items:center;gap:3px;padding:2px 4px;border:2px solid #1E1E1E;background:#262626;touch-action:manipulation}
+#inv{position:fixed;top:8px;right:8px;z-index:15;display:none;gap:4px;background:#3A3A3A;border:3px solid #000;padding:4px;color:#fff;font-size:12px;font-weight:bold}
+.slot{display:flex;align-items:center;gap:4px;padding:3px 5px;border:2px solid #1E1E1E;background:#262626;touch-action:manipulation}
 .slot.on{border-color:#fff;background:#4E4E4E}
-.ico{width:16px;height:16px;image-rendering:pixelated;display:block}
-#craft{display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:40;width:310px;max-width:92vw;background:#3A3A3A;color:#fff;border:3px solid #000;box-shadow:inset 3px 3px 0 #666;padding:12px}
+.ico{width:18px;height:18px;image-rendering:pixelated;display:block}
 #hver{display:none;position:fixed;bottom:4px;left:50%;transform:translateX(-50%);color:#fff;font-size:10px;text-shadow:2px 2px 0 #000;pointer-events:none;white-space:nowrap}
 #pad{display:none;position:fixed;bottom:20px;left:0;right:0;padding:0 18px;justify-content:space-between;pointer-events:none}
 .grp{display:flex;gap:12px;pointer-events:auto}
@@ -50,20 +48,11 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 <div id="hudL">
   <div class="row">
     <button class="btn" style="background:#555" onclick="goMenu()">[МЕНЮ]</button>
-    <button class="btn" style="background:#555" onclick="openCraft(false)">[КРАФТ]</button>
     <span id="toast">СОХРАНЕНО</span>
   </div>
   <div id="stat"></div>
 </div>
 <div id="inv"></div>
-<div id="craft">
-  <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px">
-    <b id="ctitle" style="color:#F4E04D">КРАФТ</b>
-    <button class="btn red" onclick="closeCraft()">X</button>
-  </div>
-  <div id="clist"></div>
-  <div id="gear" class="sub" style="margin-top:8px"></div>
-</div>
 <canvas id="cv"></canvas>
 <div id="hver"></div>
 <div id="pad">
@@ -71,9 +60,9 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
   <div class="grp"><div class="key" id="kJ">▲</div></div>
 </div>
 <script>
-const VER = 'Версия 1.0', KEY = 'bobrikraft_worlds_v1';
+const VER = 'СНАПШОТ 3', KEY = 'bobrikraft_worlds_v1';
 const W = 100, H = 30, BS = 48, DAY = 10800;
-const SLOTS =, PLACE =;
+const SLOTS = Array.of(1, 2, 3, 5, 6);
 const $ = id => document.getElementById(id);
 $('mver').textContent = VER;
 $('hver').textContent = 'БОБРИКРАФТ • ' + VER;
@@ -85,45 +74,43 @@ const tile = fn => {
   const c = document.createElement('canvas'); c.width = c.height = 16;
   const g = c.getContext('2d');
   for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
-    const col = fn(x, y, rnd(x, y, 1), rnd(x, y, 2));
-    if (col) { g.fillStyle = col; g.fillRect(x, y, 1, 1); }
+    g.fillStyle = fn(x, y, rnd(x, y, 1), rnd(x, y, 2));
+    g.fillRect(x, y, 1, 1);
   }
   return c;
 };
 const T = {
-  1: tile((x, y, r) => y < 3 + ((x * 3 + x % 2) % 3) ? (r < .3 ? '#3E7B27' : r < .75 ? '#589C35' : '#73B847') : y === 3 + ((x * 3 + x % 2) % 3) ? '#3B2818' : r < .35 ? '#5E3F27' : '#7A5334'),
+  1: tile((x, y, r) => {
+    const lip = 3 + ((x * 3 + x % 2) % 3);
+    if (y < lip) return r < .3 ? '#3E7B27' : r < .75 ? '#589C35' : '#73B847';
+    return y === lip ? '#3B2818' : r < .35 ? '#5E3F27' : '#7A5334';
+  }),
   2: tile((x, y, r, q) => q > .9 ? '#6D6D6D' : r < .35 ? '#5B3C24' : '#795234'),
   3: tile((x, y, r) => (y % 4 === 0 && r < .55) ? '#636363' : r < .3 ? '#6E6E6E' : '#858585'),
   4: tile((x, y, r) => r < .33 ? '#141414' : r < .66 ? '#2E2E2E' : '#4A4A4A'),
   5: tile((x, y, r) => (x === 0 || x === 15) ? '#3A2616' : (x % 3 === 0 && r < .65) ? '#4A311D' : '#6A492C'),
-  6: tile((x, y, r) => r < .22 ? '#1D4D1A' : r < .6 ? '#2E6F24' : '#438E32'),
-  7: tile((x, y, r) => (y % 4 === 0 || (x === 7 && y % 8 < 4) || (x === 15 && y % 8 >= 4)) ? '#6E4F28' : r < .4 ? '#9E7642' : '#BC9155'),
-  8: tile((x, y, r) => y < 3 ? ((x === 0 || y === 0 || x === 15) ? '#4F341A' : (x + y) % 3 === 0 ? '#7D542B' : '#A97A46') : (x === 0 || x === 15 || y === 15) ? '#3B2413' : (y >= 6 && y <= 11 && ((x >= 3 && x <= 5) || (x >= 10 && x <= 12))) ? '#B8C2CC' : r < .4 ? '#694426' : '#855832'),
-  9: tile((x, y, r) => (x < 3 || x > 12 || y < 3 || y > 12) ? null : (x === 3 || x === 12 || y === 3 || y === 12) ? '#4A2B16' : r < .45 ? '#7A4926' : '#9C6236'),
-  sw: tile((x, y) => (x + y >= 14 && x + y <= 16 && x >= 6 && y <= 9) ? '#C69C5E' : (x >= 3 && x <= 7 && y >= 8 && y <= 12 && Math.abs(x - 5 - (y - 10)) <= 1) ? '#4D3219' : ((x === 3 && y === 12) || (x === 2 && y === 13)) ? '#6E4826' : null),
-  pk: tile((x, y) => (y >= 2 && y <= 4 && x >= 4 && x <= 13) ? (y === 3 ? '#7D542E' : '#4E331A') : ((x === 12 || x === 13) && y >= 5 && y <= 8) ? '#5E3D20' : (x >= 2 && x <= 10 && Math.abs(x - 2 - (13 - y)) <= 1 && y >= 4 && y <= 13) ? '#6B4726' : null),
-  ar: tile((x, y, r) => (y < 2 || y > 13 || x < 2 || x > 13 || (y < 5 && x >= 6 && x <= 9) || (y >= 6 && (x < 4 || x > 11))) ? null : (x === 2 || x === 13 || y === 2 || y === 13) ? '#4A2B16' : r < .45 ? '#7C4B27' : '#9E6438')
+  6: tile((x, y, r) => r < .22 ? '#1D4D1A' : r < .6 ? '#2E6F24' : '#438E32')
 };
 $('inv').innerHTML = SLOTS.map(id => `<div class="slot${id === 1 ? ' on' : ''}" id="s${id}" onclick="pick(${id})"><img class="ico" src="${T[id].toDataURL()}"><span id="c${id}">0</span></div>`).join('');
-	const emptyInv = () => ({ 1: 0, 2: 0, 3: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0 });
-let world = [], drops = [], mobs = [], inv = emptyInv(), sel = 1, wid = null, playing = false;
-let sword = false, pickaxe = false, armor = false, hp = 10, tick = 600, dir = 1, swing = 0, hurt = 0;
-let atTable = false, toastT = 0, walk = 0, spT = 0, autoT = 0;
+	const emptyInv = () => ({ 1: 0, 2: 0, 3: 0, 5: 0, 6: 0 });
+let world = new Array(), drops = new Array(), mobs = new Array(), inv = emptyInv();
+let sel = 1, wid = null, playing = false, hp = 10, tick = 600, dir = 1, hurt = 0;
+let toastT = 0, walk = 0, spT = 0, autoT = 0;
 const P = { x: 2 * BS, y: 2 * BS, w: 24, h: 72, vx: 0, vy: 0, on: false };
 const cam = { x: 0, y: 0 }, K = { l: false, r: false, j: false };
 const pick = id => { sel = id; SLOTS.forEach(s => $('s' + s).classList.toggle('on', s === id)); };
 const night = () => tick / DAY >= .52 && tick / DAY <= .94;
 const syncUI = () => {
   SLOTS.forEach(s => $('c' + s).textContent = inv[s] || 0);
-  $('stat').textContent = `HP ${hp}/10 • ${armor ? 'БРОНЯ КОЖА' : 'БРОНЯ 0'} • ${night() ? 'НОЧЬ' : 'ДЕНЬ'}`;
+  $('stat').textContent = `HP ${hp}/10 • ${night() ? 'НОЧЬ' : 'ДЕНЬ'}`;
 };
 const toast = txt => { $('toast').textContent = txt; $('toast').style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => $('toast').style.opacity = 0, 900); };
-const getWorlds = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; } };
+const getWorlds = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(v) ? v : new Array(); } catch { return new Array(); } };
 const setWorlds = l => { try { localStorage.setItem(KEY, JSON.stringify(l)); } catch {} };
 function genWorld() {
-  const w = [], surf = []; let h = 12;
+  const w = new Array(), surf = new Array(); let h = 12;
   for (let x = 0; x < W; x++) {
-    w[x] = []; h = Math.max(8, Math.min(18, h + Math.floor(Math.random() * 3) - 1)); surf[x] = h;
+    w[x] = new Array(); h = Math.max(8, Math.min(18, h + Math.floor(Math.random() * 3) - 1)); surf[x] = h;
     for (let y = 0; y < H; y++) w[x][y] = y < h ? 0 : y === h ? 1 : y < h + 4 ? 2 : y === H - 1 ? 4 : 3;
   }
   for (let x = 4, last = 3; x < W - 4; x++) if (x - last >= 5 && Math.random() < .35) {
@@ -138,7 +125,7 @@ function save(msg) {
   if (!wid) return;
   const l = getWorlds(), i = l.findIndex(v => v.id === wid);
   if (i < 0) return;
-  Object.assign(l[i], { world, inventory: inv, gear: { sword, pickaxe, armor }, hp, dayTick: tick, player: { x: Math.round(P.x), y: Math.round(P.y) }, version: VER, updatedAt: Date.now() });
+  Object.assign(l[i], { world, inventory: inv, hp, dayTick: tick, player: { x: Math.round(P.x), y: Math.round(P.y) }, version: VER, updatedAt: Date.now() });
   setWorlds(l); if (msg) toast(msg);
 }
 function drawMenu() {
@@ -157,47 +144,26 @@ function drawMenu() {
 }
 function createWorld() {
   const l = getWorlds(), name = $('wname').value.trim() || ('Мир #' + (l.length + 1));
-  const m = { id: 'w_' + Date.now(), name, version: VER, world: genWorld(), inventory: emptyInv(), gear: { sword: false, pickaxe: false, armor: false }, hp: 10, dayTick: 600, player: { x: 2 * BS, y: 2 * BS }, updatedAt: Date.now() };
+  const m = { id: 'w_' + Date.now(), name, version: VER, world: genWorld(), inventory: emptyInv(), hp: 10, dayTick: 600, player: { x: 2 * BS, y: 2 * BS }, updatedAt: Date.now() };
   l.push(m); setWorlds(l); $('wname').value = ''; loadWorld(m.id);
 }
 function loadWorld(id) {
   const m = getWorlds().find(v => v.id === id); if (!m) return;
   wid = m.id; world = m.world; inv = Object.assign(emptyInv(), m.inventory || {});
-  sword = !!(m.gear && m.gear.sword); pickaxe = !!(m.gear && m.gear.pickaxe); armor = !!(m.gear && m.gear.armor);
   hp = typeof m.hp === 'number' ? Math.max(1, m.hp) : 10; tick = typeof m.dayTick === 'number' ? m.dayTick : 600;
   P.x = m.player ? m.player.x : 2 * BS; P.y = m.player ? m.player.y : 2 * BS; P.vx = P.vy = 0;
-  drops = []; mobs = []; playing = true; syncUI(); closeCraft();
+  drops = new Array(); mobs = new Array(); playing = true; syncUI();
   $('menu').style.display = 'none'; $('hudL').style.display = $('inv').style.display = $('pad').style.display = 'flex'; $('hver').style.display = 'block';
 }
 function goMenu() {
-  save(); closeCraft(); playing = false; K.l = K.r = K.j = false;
+  save(); playing = false; K.l = K.r = K.j = false;
   $('menu').style.display = 'flex'; $('hudL').style.display = $('inv').style.display = $('pad').style.display = $('hver').style.display = 'none';
   drawMenu();
-}
-const RECIPES = [
-  ['Доски x4', '1 Бревно', T[7], false, () => inv[5] >= 1, () => false, () => { inv[5]--; inv[7] += 4; pick(7); }],
-  ['Верстак x1', '4 Доски', T[8], false, () => inv[7] >= 4, () => false, () => { inv[7] -= 4; inv[8]++; pick(8); }],
-  ['Кирка из брёвен', '3 Бревна', T.pk, true, () => !pickaxe && inv[5] >= 3, () => pickaxe, () => { inv[5] -= 3; pickaxe = true; }],
-  ['Деревянный меч', '3 Доски', T.sw, true, () => !sword && inv[7] >= 3, () => sword, () => { inv[7] -= 3; sword = true; }],
-  ['Кожаная броня', '9 Кожи (с зомби)', T.ar, true, () => !armor && inv[9] >= 9, () => armor, () => { inv[9] -= 9; armor = true; }]
-];
-function openCraft(t) { atTable = !!t; $('ctitle').textContent = atTable ? 'ВЕРСТАК' : 'НАЧАЛЬНЫЙ КРАФТ'; drawCraft(); $('craft').style.display = 'block'; }
-function closeCraft() { $('craft').style.display = 'none'; }
-function drawCraft() {
-  const box = $('clist'); box.innerHTML = '';
-  RECIPES.filter(r => !r[3] || atTable).forEach(([name, cost, ico, , can, done, run]) => {
-    const el = document.createElement('div'); el.className = 'item';
-    el.innerHTML = `<div class="row" style="align-items:center"><img class="ico" src="${ico.toDataURL()}"><div><b>${name}</b><div class="sub">${cost}</div></div></div><button class="btn">${done() ? 'ЕСТЬ' : 'КРАФТ'}</button>`;
-    const b = el.querySelector('button'); b.disabled = done() || !can();
-    b.onclick = () => { if (!can()) return; run(); syncUI(); drawCraft(); save('СКРАФЧЕНО'); };
-    box.appendChild(el);
-  });
-  $('gear').textContent = `Меч: ${sword ? 'да' : 'нет'} • Кирка: ${pickaxe ? 'да' : 'нет'} • Броня: ${armor ? 'да' : 'нет'}`;
-}
-	[['kL', 'l'], ['kR', 'r'], ['kJ', 'j']].forEach(([id, k]) => {
-  const el = $(id);
+	  }
+	Array.of(Array.of('kL', 'l'), Array.of('kR', 'r'), Array.of('kJ', 'j')).forEach(pair => {
+  const el = $(pair[0]), k = pair[1];
   el.addEventListener('touchstart', e => { e.preventDefault(); K[k] = true; });
-  ['touchend', 'touchcancel', 'mouseup'].forEach(ev => el.addEventListener(ev, () => K[k] = false));
+  Array.of('touchend', 'touchcancel', 'mouseup').forEach(ev => el.addEventListener(ev, () => K[k] = false));
   el.addEventListener('mousedown', () => K[k] = true);
 });
 cv.addEventListener('pointerdown', e => {
@@ -206,25 +172,20 @@ cv.addEventListener('pointerdown', e => {
   for (let i = mobs.length - 1; i >= 0; i--) {
     const z = mobs[i];
     if (wx >= z.x - 14 && wx <= z.x + z.w + 14 && wy >= z.y - 12 && wy <= z.y + z.h + 12 && Math.hypot(z.x - P.x, z.y - P.y) < BS * 3.8) {
-      swing = 10; z.hp -= sword ? 5 : 2; z.vx = (z.x >= P.x ? 1 : -1) * 5; z.vy = -5.5;
-      if (z.hp <= 0) {
-        const n = 1 + (Math.random() < .65 ? 1 : 0);
-        for (let k = 0; k < n; k++) drops.push({ x: z.x + k * 8, y: z.y + 16, t: 9, vy: -3.5 - k });
-        mobs.splice(i, 1);
-      }
+      z.hp -= 3; z.hurt = 10; z.vx = (z.x >= P.x ? 1 : -1) * 5.5; z.vy = -5.5;
+      if (z.hp <= 0) mobs.splice(i, 1);
       return;
     }
   }
   const bx = Math.floor(wx / BS), by = Math.floor(wy / BS);
   if (bx < 0 || bx >= W || by < 0 || by >= H) return;
-  if (Math.hypot(bx * BS + BS / 2 - (P.x + P.w / 2), by * BS + BS / 2 - (P.y + P.h / 2)) >= BS * (pickaxe ? 6 : 4.5)) return;
+  if (Math.hypot(bx * BS + BS / 2 - (P.x + P.w / 2), by * BS + BS / 2 - (P.y + P.h / 2)) >= BS * 4.5) return;
   const bt = world[bx][by];
-  if (bt === 8 && sel !== 8) { openCraft(true); return; }
   if (bt > 0 && bt !== 4) {
-    world[bx][by] = 0; swing = 8; drops.push({ x: bx * BS + 12, y: by * BS + 12, t: bt, vy: -3.5 }); save('СОХРАНЕНО');
-  } else if (!bt && PLACE.includes(sel) && inv[sel] > 0) {
-    const hit = P.x < (bx + 1) * BS && P.x + P.w > bx * BS && P.y < (by + 1) * BS && P.y + P.h > by * BS;
-    if (!hit) { world[bx][by] = sel; inv[sel]--; syncUI(); save('СОХРАНЕНО'); }
+    world[bx][by] = 0; drops.push({ x: bx * BS + 12, y: by * BS + 12, t: bt, vy: -3.5 }); save('СОХРАНЕНО');
+  } else if (!bt && SLOTS.includes(sel) && inv[sel] > 0) {
+    const hitP = P.x < (bx + 1) * BS && P.x + P.w > bx * BS && P.y < (by + 1) * BS && P.y + P.h > by * BS;
+    if (!hitP) { world[bx][by] = sel; inv[sel]--; syncUI(); save('СОХРАНЕНО'); }
   }
 });
 function hit(nx, ny, nw, nh) {
@@ -237,14 +198,14 @@ function spawnMob() {
   const s = Math.random() < .5 ? -1 : 1, cx = Math.floor(P.x / BS) + s * (7 + Math.floor(Math.random() * 5));
   if (cx < 2 || cx >= W - 2) return;
   for (let y = 1; y < H - 2; y++) if (!world[cx][y] && !world[cx][y + 1] && world[cx][y + 2] > 0) {
-    mobs.push({ x: cx * BS + 10, y: (y + 2) * BS - 72, w: 24, h: 72, vx: 0, vy: 0, hp: 10, dir: -s, b: 0 });
+    mobs.push({ x: cx * BS + 10, y: (y + 2) * BS - 72, w: 24, h: 72, vx: 0, vy: 0, hp: 9, dir: -s, b: 0, hurt: 0 });
     return;
   }
 }
 function update() {
   if (!playing) return;
   tick = (tick + 1) % DAY; const n = night(); syncUI();
-  if (swing > 0) swing--; if (hurt > 0) hurt--;
+  if (hurt > 0) hurt--;
   P.vx = K.l ? -4.5 : K.r ? 4.5 : 0; if (P.vx) dir = P.vx > 0 ? 1 : -1;
   walk = P.vx && P.on ? walk + .25 : 0;
   if (!hit(P.x + P.vx, P.y, P.w, P.h)) P.x += P.vx;
@@ -254,6 +215,7 @@ function update() {
   if (n && mobs.length < 4 && ++spT > 190) { spT = 0; spawnMob(); }
   for (let i = mobs.length - 1; i >= 0; i--) {
     const z = mobs[i]; z.dir = P.x >= z.x ? 1 : -1;
+    if (z.hurt > 0) z.hurt--;
     const st = z.dir * 1.45 + z.vx; z.vx *= .8;
     if (!hit(z.x + st, z.y, z.w, z.h)) z.x += st;
     else if (!hit(z.x + st, z.y - BS, z.w, z.h) && !z.vy) z.vy = -9.5;
@@ -261,7 +223,7 @@ function update() {
     if (!hit(z.x, z.y + z.vy, z.w, z.h)) z.y += z.vy; else z.vy = 0;
     if (!n && ++z.b > 35) { z.b = 0; z.hp -= 2; if (z.hp <= 0) { mobs.splice(i, 1); continue; } }
     if (!hurt && Math.abs(P.x - z.x) < 22 && Math.abs(P.y - z.y) < 58) {
-      hp -= armor ? 1 : 2; hurt = 45;
+      hp -= 2; hurt = 45;
       if (hp <= 0) { hp = 10; P.x = 2 * BS; P.y = 2 * BS; P.vy = 0; toast('ВОЗРОЖДЕНИЕ'); }
     }
   }
@@ -305,29 +267,21 @@ function draw() {
   }
   for (const z of mobs) {
     const zx = Math.round(z.x - cam.x), zy = Math.round(z.y - cam.y);
-    ctx.fillStyle = '#38466B'; ctx.fillRect(zx, zy + 48, 24, 24);
-    ctx.fillStyle = '#267876'; ctx.fillRect(zx, zy + 24, 24, 24);
-    ctx.fillStyle = '#558B3E'; ctx.fillRect(zx, zy, 24, 24);
+    ctx.fillStyle = z.hurt ? '#E05252' : '#38466B'; ctx.fillRect(zx, zy + 48, 24, 24);
+    ctx.fillStyle = z.hurt ? '#E05252' : '#267876'; ctx.fillRect(zx, zy + 24, 24, 24);
+    ctx.fillStyle = z.hurt ? '#FF8A80' : '#558B3E'; ctx.fillRect(zx, zy, 24, 24);
     ctx.fillRect(z.dir > 0 ? zx + 18 : zx - 12, zy + 27, 18, 6);
     ctx.fillStyle = '#182912'; ctx.fillRect(z.dir > 0 ? zx + 15 : zx + 3, zy + 12, 6, 3);
     if (!n) { ctx.fillStyle = '#FF8F00'; ctx.fillRect(zx + 3, zy - 9, 18, 9); }
   }
   const px = Math.round(P.x - cam.x), py = Math.round(P.y - cam.y), sw = Math.round(Math.sin(walk)) * 6;
-  ctx.fillStyle = armor ? '#6E4526' : '#3B5284'; ctx.fillRect(px, py + 48 + sw, 12, 24 - sw);
-  ctx.fillStyle = armor ? '#54331B' : '#2B3E66'; ctx.fillRect(px + 12, py + 48 - sw, 12, 24 + sw);
-  ctx.fillStyle = armor ? '#8E5B34' : '#249F9C'; ctx.fillRect(px, py + 24, 24, 24);
+  ctx.fillStyle = '#3B5284'; ctx.fillRect(px, py + 48 + sw, 12, 24 - sw);
+  ctx.fillStyle = '#2B3E66'; ctx.fillRect(px + 12, py + 48 - sw, 12, 24 + sw);
+  ctx.fillStyle = '#249F9C'; ctx.fillRect(px, py + 24, 24, 24);
   ctx.fillStyle = hurt > 35 ? '#E05252' : '#C68B59'; ctx.fillRect(px, py, 24, 24);
-  ctx.fillStyle = armor ? '#7A4C28' : '#4B311E'; ctx.fillRect(px, py, 24, 6);
+  ctx.fillStyle = '#4B311E'; ctx.fillRect(px, py, 24, 6);
   ctx.fillStyle = '#fff'; ctx.fillRect(dir > 0 ? px + 15 : px + 3, py + 12, 6, 3);
   ctx.fillStyle = '#2D3182'; ctx.fillRect(dir > 0 ? px + 18 : px + 3, py + 12, 3, 3);
-  const hi = sword ? T.sw : pickaxe ? T.pk : null;
-  if (hi) {
-    const sx = dir > 0 ? px + 18 : px - 24, sy = py + 24 - (swing ? 12 : 0);
-    ctx.save();
-    if (dir < 0) { ctx.translate(sx + 30, sy); ctx.scale(-1, 1); ctx.drawImage(hi, 0, 0, 30, 30); }
-    else ctx.drawImage(hi, sx, sy, 30, 30);
-    ctx.restore();
-  }
   if (n) { ctx.fillStyle = 'rgba(5,10,26,.34)'; ctx.fillRect(0, 0, cv.width, cv.height); }
 }
 addEventListener('beforeunload', () => save());
